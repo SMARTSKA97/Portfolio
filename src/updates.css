@@ -1,0 +1,36 @@
+#bar #evolving{
+ display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 8px;
+ border:0;background:transparent;font-size:13px;font-weight:500;cursor:pointer
+}
+#evolving span{color:var(--muted)}
+#evolving:hover span{color:var(--accent)}
+#evolving:before,.progress-note:before{
+ content:'';width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none
+}
+@keyframes status-pulse{
+ 0%,100%{box-shadow:0 0 0 0 transparent}
+ 45%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #evolving:before{animation:status-pulse 2.4s ease-in-out 2}
+}
+#status-dialog{width:min(92vw,490px);padding:clamp(20px,4vw,32px);border-radius:20px;color:var(--ink);background:var(--bg);border:1px solid var(--line)}
+#status-dialog form{text-align:right}
+#status-dialog h2{margin:20px 0 10px;font-size:clamp(24px,4vw,32px);line-height:1.18}
+#status-dialog ul{padding-left:20px;margin:18px 0 26px}
+#status-dialog li{margin-bottom:8px}
+#status-dialog li::marker,#status-dialog a{color:var(--accent)}
+#status-dialog::backdrop{background:#0009}
+.progress-note{
+ display:flex;align-items:center;gap:9px;width:fit-content;max-width:100%;margin:0 auto 22px;
+ background:color-mix(in srgb,var(--ink) 4%,var(--bg));color:var(--muted);
+ border:1px solid var(--line);border-radius:18px;padding:6px 13px;font-size:13px;line-height:1.45
+}
+.progress-note:before{background:#d69a35}
+.project-group .progress-note{margin-inline:0}
+.baseline .maintenance{color:var(--muted);font-size:13px}
+.maintenance time{white-space:nowrap}
+@media(max-width:1120px) and (min-width:1001px){#bar kbd{display:none}#bar nav{gap:12px}#bar{gap:8px}}
+@media(max-width:400px){#bar #evolving{font-size:11px;gap:5px;padding:0 3px}#bar{gap:4px}}
+@media(max-width:350px){#evolving span{display:none}#bar #evolving{justify-content:center;width:26px}}
+@media print{.progress-note,#evolving{display:none}}

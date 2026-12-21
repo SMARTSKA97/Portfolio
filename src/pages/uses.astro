@@ -1,0 +1,26 @@
+---
+import {skillsFor} from '../credentialSkills'
+import professional from '../professional.json'
+import Layout from '../Layout.astro'
+import p from '../profile.json'
+import {getCollection} from 'astro:content'
+const projects=await getCollection('projects',e=>!e.data.draft)
+const certs=await getCollection('certifications',e=>!e.data.draft)
+---
+<Layout title="Uses"><section class="record"><small>Development setup</small><h1>Tools I use<span>.</span></h1>
+<p>Choose a tool to see where I use it and explore related work.</p>
+{Object.entries(p.skills).map(([group,items])=><section class="toolset"><h2>{group}</h2><div class="toolgrid">{items.map(t=>{
+ const match=(s:string)=>t.length<3?s===t:s.toLowerCase().includes(t.toLowerCase())
+ const jobs=professional.filter(e=>e.skills.includes(t))
+ const roles=p.experience.filter(e=>e.tools.some(match))
+ const work=projects.filter(e=>e.data.tags.some(match)||match(e.body||''))
+ const certificates=certs.filter(e=>match(e.data.title)||skillsFor(e.id,e.data.skills).some(match))
+ return <details class="note" data-skill={t}><summary>{t==='Entity Framework Core'?'EF Core':t}</summary>
+ {jobs.map(e=><a href={'/projects/work/'+e.id}>{e.name} →</a>)}
+ {group==='Infrastructure'&&<a href="/homelab">Homelab →</a>}
+ {roles.map(e=><a href="/experience">{e.role} →</a>)}
+ {work.map(e=><a href={'/projects/'+e.id}>{e.data.title} →</a>)}
+ {certificates.map(e=><a href={'/certifications?open='+e.id}>{e.data.title} →</a>)}
+ {!jobs.length&&group!=='Infrastructure'&&!roles.length&&!work.length&&!certificates.length&&<a href="/contact">Ask me about {t} →</a>}
+ </details>
+})}</div></section>)}</section></Layout>

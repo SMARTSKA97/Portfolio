@@ -1,0 +1,27 @@
+[
+  {
+    "year": "Jan 2027 · Expected",
+    "title": "Master of Computer Applications",
+    "school": "Indira Gandhi National Open University (IGNOU)",
+    "note": "I’m pursuing my MCA alongside my full-time development work on government financial systems."
+  },
+  {
+    "year": "2019",
+    "title": "Bachelor of Science in Computer Science",
+    "school": "Acharya Prafulla Chandra College · West Bengal State University",
+    "grade": "77.5%",
+    "note": "For a college project, I built an automated soft drink dispenser with an Arduino Nano. It was an early opportunity to see a program control something physical."
+  },
+  {
+    "year": "2016",
+    "title": "Higher Secondary",
+    "school": "Indira Gandhi Memorial High School",
+    "grade": "80.6%"
+  },
+  {
+    "year": "2014",
+    "title": "Secondary",
+    "school": "Indira Gandhi Memorial High School",
+    "grade": "9.8 CGPA"
+  }
+]

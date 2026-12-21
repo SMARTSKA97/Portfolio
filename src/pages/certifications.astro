@@ -1,0 +1,216 @@
+---
+import ProgressNote from '../ProgressNote.astro'
+import Layout from "../Layout.astro";
+
+import { getCollection } from "astro:content";
+import { existsSync } from "node:fs";
+const date = (value: string) =>
+    value.length === 4
+        ? value
+        : new Date(value + "-01T00:00:00Z").toLocaleDateString("en-GB", {
+              month: "short",
+              year: "numeric",
+              timeZone: "UTC",
+          });
+import { skillsFor } from "../credentialSkills";
+const certs = (await getCollection("certifications"))
+    .map((x) => ({
+        ...x.data,
+        slug: x.id,
+        skills: skillsFor(x.id, x.data.skills),
+    }))
+    .filter((x) => !x.draft)
+    .sort((a, b) => b.issued.localeCompare(a.issued));
+for (const c of certs)
+    if (c.file && !existsSync("public" + c.file))
+        throw Error("Missing certificate " + c.file);
+---
+
+<Layout title="Certifications">
+    {certs.length > 0 && (
+        <section class="record" id="credentials">
+            <small>Professional learning</small>
+            <h1>
+                Certifications<span>.</span>
+            </h1>
+            <ProgressNote area="certifications"/>
+            <div class="filters">
+                <input
+                    type="search"
+                    id="cert-search"
+                    aria-label="Find a certification"
+                    placeholder="Search by skill, title or ID"
+                />
+                <select id="issuer" aria-label="Filter by issuer">
+                    <option value="">All issuers</option>
+                    {[...new Set(certs.map((c) => c.issuer))].map((name) => (
+                        <option value={name}>{name}</option>
+                    ))}
+                </select>
+                <output id="cert-count">{certs.length} credentials</output>
+                <button id="clear-certs">Reset</button>
+            </div>
+            <details class="note progression">
+                <summary>Skill progression</summary>
+                {[
+                    ...new Set(
+                        certs
+                            .filter((c) =>
+                                /[(](Basic|Intermediate|Advanced)[)]/.test(
+                                    c.title,
+                                ),
+                            )
+                            .map((c) => c.title.split(" (")[0]),
+                    ),
+                ].map((name) => (
+                    <div class="skill">
+                        <strong>{name}</strong>
+                        <div class="links">
+                            {["Basic", "Intermediate", "Advanced"].map(
+                                (level) => {
+                                    const result = certs.find(
+                                        (c) =>
+                                            c.title ===
+                                            name + " (" + level + ")",
+                                    );
+                                    return (
+                                        result && (
+                                            <button data-jump={result.slug}>
+                                                {level} ↗
+                                            </button>
+                                        )
+                                    );
+                                },
+                            )}
+                        </div>
+                    </div>
+                ))}
+            </details>
+            <div class="credentials">
+                {certs.map((c) => (
+                    <div
+                        class="entry"
+                        data-id={c.slug}
+                        data-issuer={c.issuer}
+                        data-keywords={[
+                            c.title,
+                            c.issuer,
+                            ...(c.skills || []),
+                            c.credentialId,
+                        ].join(" ")}
+                    >
+                        <small>{c.issuer}</small>
+                        <h2>{c.file ? <button class="credential-title" data-viewer={c.slug} aria-haspopup="dialog">{c.title}</button> : c.title}</h2>
+                        <div>
+                            Issued {date(c.issued)}
+                            {c.expires && (
+                                <strong data-expiry={c.expires}>
+                                    {" "}
+                                    · Expires {date(c.expires)}
+                                </strong>
+                            )}
+                        </div>
+                        {c.skills.length > 0 && (
+                            <div class="tags">
+                                {c.skills.map((skill) => (
+                                    <b>{skill}</b>
+                                ))}
+                            </div>
+                        )}
+                        {c.file && (
+                            <template>
+                                <h3>{c.title}</h3>
+                                <p>
+                                    {c.issuer} · {date(c.issued)}
+                                    {c.expires && " – " + date(c.expires)}
+                                </p>
+                                <div class="sheet">
+                                    {existsSync(
+                                        "public/previews/" + c.slug + ".jpg",
+                                    ) ? (
+                                        <img
+                                            data-src={
+                                                "/previews/" + c.slug + ".jpg"
+                                            }
+                                            alt={c.title}
+                                        />
+                                    ) : c.file.endsWith(".pdf") ? (
+                                        <iframe
+                                            title={c.title}
+                                            data-src={c.file}
+                                        />
+                                    ) : (
+                                        <img data-src={c.file} alt={c.title} />
+                                    )}
+                                </div>
+                                <div class="tags">
+                                    {(c.skills || []).map((skill) => (
+                                        <b>{skill}</b>
+                                    ))}
+                                </div>
+                                {c.credentialId && (
+                                    <div class="credential-id">Credential ID <code>{c.credentialId}</code>
+                                        <button data-copy={c.credentialId} aria-label="Copy credential ID">Copy</button>
+                                    </div>
+                                )}
+                                <div class="links">
+                                    <a
+                                        href={c.file}
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        {c.slug === "nptel-2018"
+                                            ? "Open redacted copy ↗"
+                                            : "View certificate ↗"}
+                                    </a>
+                                    {c.slug==="nptel-2018" && <a href="/nptel">Details</a>}
+                                    <a download href={c.file}>
+                                        Download ↓
+                                    </a>
+                                    {c.verify && (
+                                        <a
+                                            href={c.verify}
+                                            target="_blank"
+                                            rel="noopener"
+                                        >
+                                            Verify ↗
+                                        </a>
+                                    )}
+                                </div>
+                            </template>
+                        )}
+                    </div>
+                ))}
+            </div>
+            <dialog id="viewer" aria-label="Certificate preview">
+                <div class="viewer-controls">
+                    <button id="prev" aria-label="Previous certificate">
+                        ←
+                    </button>
+                    <span id="position"></span>
+                    <button id="next" aria-label="Next certificate">
+                        →
+                    </button>
+                    <button id="zoom">Zoom +</button>
+                    <button id="full">Fullscreen</button>
+                    <button autofocus id="dismiss">
+                        Close ×
+                    </button>
+                </div>
+                <div id="document"></div>
+            </dialog>
+            <a class="more" href="/education">
+                View education →
+            </a>
+        </section>
+    )}
+    {!certs.length && (
+        <section>
+            <h1>Certifications</h1>
+            <p>No credentials published yet.</p>
+        </section>
+    )}
+</Layout>
+<script>
+    import "../viewer.js";
+</script>

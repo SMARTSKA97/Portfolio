@@ -1,0 +1,30 @@
+---
+const clients=[['Computer','PC'],['Mobiles','Phone'],['Smart bulb','IoT'],['TV','IoT'],['AC','IoT']]
+---
+<div class="topology">
+<div class="chain"><b>ISP</b><b>ZTE</b><b>Main router · OpenWrt</b></div>
+<div class="branches">
+<div><h3>Network services</h3><details class="note"><summary>AdGuard</summary><p>Filters domain lookups for configured devices. A DNS request can be checked here before the device connects to its destination.</p></details>
+<details class="note"><summary>VLANs</summary><p>Logical segments separate groups of devices on shared hardware. The router controls communication between segments.</p></details></div>
+<div><h3>Server</h3><strong>Ubuntu Server</strong><p>Intel Core i3 · 3rd generation<br/>16 GB DDR3 · 1600 MHz<br/>H61 motherboard</p><div class="chain"><b>Docker</b><b>Portainer</b><b>30+ containers deployed</b></div><p>Portainer manages the Docker workloads. The lines show management relationships, not live packets.</p></div>
+<div><h3>Mesh Wi-Fi</h3><div class="clients">{clients.map(([name,kind])=><button aria-pressed="false" data-device={name}><small>{kind}</small>{name}</button>)}</div></div>
+</div>
+<div class="traffic"><h3>Follow a device</h3><p>Select a device to trace an illustrative exchange. This diagram omits private addresses and access rules.</p><div id="exchange" aria-live="polite"></div></div>
+</div>
+<script>
+const devices=document.querySelectorAll<HTMLButtonElement>('[data-device]')
+const exchange=document.querySelector('#exchange')!
+devices.forEach((btn,i)=>btn.onclick=()=>{
+ devices.forEach(el=>el.setAttribute('aria-pressed',String(el===btn)))
+ const device=btn.dataset.device!
+ const route=i<2?[device,'Mesh','OpenWrt','Server','OpenWrt','Mesh',device]:[device,'Mesh','IoT VLAN','OpenWrt','AdGuard','OpenWrt','IoT VLAN','Mesh',device]
+ exchange.replaceChildren()
+ for(const [j,name] of route.entries()){
+  const node=document.createElement('b')
+  node.textContent=name
+  node.style.setProperty('--hop',String(j))
+  exchange.append(node)
+ }
+})
+devices[0]?.click()
+</script>

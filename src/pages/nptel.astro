@@ -1,0 +1,22 @@
+---
+import Layout from '../Layout.astro'
+import profile from '../profile.json'
+import course from '../content/certifications/nptel-2018.json'
+---
+<Layout title={course.title+' · NPTEL'} description={profile.name+' completed this 12-week NPTEL course through IIT Kharagpur in '+course.issued+'.'}>
+<section class="story">
+<a href="/certifications">← All certifications</a>
+<h1>{course.title}<span>.</span></h1>
+<small>{course.issuer}</small>
+<p class="lead">I completed this 12-week course through IIT Kharagpur from January to April {course.issued}.</p>
+<div class="skill"><strong>Recipient</strong>{profile.name}</div>
+<div class="skill"><strong>Assessment</strong>Online assignments and a proctored examination</div>
+<div class="links"><button class="cert" data-target="nptel-preview" aria-haspopup="dialog">View redacted certificate</button></div>
+<dialog id="nptel-preview" aria-label="Redacted NPTEL certificate">
+<form method="dialog"><button>Close ×</button></form>
+<iframe title="Redacted NPTEL certificate" data-src={course.file+'#view=FitH'}></iframe>
+<a download href={course.file}>Download redacted copy ↓</a>
+</dialog>
+<a class="more"  href={'mailto:'+profile.email+'?subject=NPTEL%20credential%20verification'}>Request verification →</a>
+</section>
+</Layout>

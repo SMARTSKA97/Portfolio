@@ -1,0 +1,12 @@
+---
+import work from './professional.json'
+import Art from './WorkArt.astro'
+const {level}=Astro.props
+
+---
+{level?<div class="role-projects"><strong>Projects</strong>{work.filter(x=>x.level===level).map(x=><a href={'/projects/work/'+x.id}>{x.name} →</a>)}</div>:
+<div class="gallery pro">{work.map((entry)=><a id={entry.id} class="procard" data-category="Professional" data-tags={JSON.stringify(entry.skills)} data-search={['NIC Level '+entry.level,entry.name,entry.id,entry.focus,...entry.work,...entry.skills].join(' ')} href={'/projects/work/'+entry.id}>
+<Art id={entry.id}/><div class="eyebrow">NIC · Software Engineer Level {entry.level}</div>
+<h3>{entry.name}</h3><p>{entry.focus}</p>
+<div class="tags">{entry.skills.map(skill=><b>{skill}</b>)}</div>
+<strong>My contributions →</strong></a>)}</div>}

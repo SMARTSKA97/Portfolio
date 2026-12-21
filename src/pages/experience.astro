@@ -1,0 +1,16 @@
+---
+import Professional from '../Professional.astro'
+import Layout from '../Layout.astro'
+import {duration} from '../time'
+import p from '../profile.json'
+---
+<Layout title="Experience"><section class="record"><small>{p.name} / {p.location}</small><h1>Experience<span>.</span></h1>
+<div class="links intro-links"><a href="/resume">View résumé →</a><a href="/projects">Independent projects →</a></div><ol class="timeline">
+{p.experience.map(e=><li class="entry role" id={"level-"+e.level}>
+<small>{e.end}<br/>{duration(e.dates,e.end)}</small>
+<div><h2>{e.role.split(' · ')[0]}</h2><div><strong>{e.company} (NIC)</strong> · {e.role.split(' · ').slice(1).join(' · ')}</div><p>{e.description}</p>
+<div class="tags">{e.tools.map(tool=><b>{tool}</b>)}</div>
+<div class="metrics">{e.metrics.map(([value,label])=><div><strong>{value}</strong>{label}</div>)}</div>
+<Professional level={e.level}/>{e.highlights.map(item=><details class="note"><summary>{item.title}</summary><p>{item.text}</p></details>)}
+</div><small class="start">{e.dates} · Started role</small></li>)}
+</ol></section></Layout>

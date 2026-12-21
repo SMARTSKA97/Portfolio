@@ -1,0 +1,25 @@
+---
+import Layout from '../../Layout.astro'
+import {getCollection, render} from 'astro:content'
+import Art from '../../Art.astro'
+import Demo from '../../Demo.astro'
+export async function getStaticPaths(){
+ const entries=(await getCollection('projects',({data})=>!data.draft)).sort((a,b)=>a.data.order-b.data.order)
+ return entries.map((entry,i)=>({params:{slug:entry.id},props:{entry,previous:entries[(i+entries.length-1)%entries.length],related:entries.filter(x=>x.id!==entry.id&&(x.data.category===entry.data.category||x.data.tags.some(t=>entry.data.tags.includes(t)))).slice(0,3),next:entries[(i+1)%entries.length]}}))
+}
+const {entry,next,previous,related}=Astro.props
+const d=entry.data
+const {Content,headings}=await render(entry)
+---
+<Layout title={d.title} description={d.summary}><section class="case"><div class="crumbs"><a href="/">Home</a> / <a id="all-work" href="/projects">Personal projects</a> / {d.title}</div>
+<h1>{d.title}<span>.</span></h1>
+<small>{[d.category,d.role,d.status,Math.max(1,Math.ceil((entry.body||'').split(/\s+/).length/200))+' min read'].filter(Boolean).join(' · ')}</small>
+<p class="lead">{d.summary}</p><div class="links">{d.site&&<a href={d.site}>Visit site ↗</a>}{Object.entries(d.repos??{}).map(([name,url])=><a href={url}>GitHub · {name} ↗</a>)}{d.repo&&<a href={d.repo}>GitHub ↗</a>}{!d.repo&&!d.repos&&<small>{entry.id==='healthos'?'Private repository':'Source unavailable'}</small>}</div>
+<div class="tags">{d.tags.map(t=><b>{t}</b>)}</div>
+{d.image?<button class="enlarge" aria-label="Expand screenshot"><img src={d.image} alt={d.title}/></button>:<figure><Art id={entry.id}/><figcaption>Concept illustration</figcaption></figure>}
+<Demo id={entry.id}/>
+<div class="reading"><aside>{headings.filter(h=>h.depth===2).map(h=><a href={'#'+h.slug}>{h.text}</a>)}</aside>
+<article><Content/></article></div>
+{related.length>0&&<div class="links"><strong>Related</strong>{related.map(r=><a href={'/projects/'+r.id}>{r.data.title} →</a>)}</div>}
+<div class="links ends"><a href={'/projects/'+previous.id}>← {previous.data.title}</a><a href={'/projects/'+next.id}>{next.data.title} →</a></div>
+</section></Layout>

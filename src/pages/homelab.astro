@@ -1,0 +1,27 @@
+---
+import Network from '../Network.astro'
+import ProgressNote from '../ProgressNote.astro'
+import Layout from '../Layout.astro'
+import lab from '../lab.json'
+---
+<Layout title="Homelab"><section class="record lab"><small>Home infrastructure</small><h1>Homelab<span>.</span></h1>
+<p class="lead">I’ve deployed {lab.count} containers with Portainer. My photo library is one of the services I use most, at home and away.</p>
+<div class="trace"><button class="action" id="motion" aria-pressed="false">Pause motion</button><h2>Trace a request</h2><div class="switch">{lab.paths.map(([label],i)=><button aria-pressed={i===0?'true':'false'}>{label}</button>)}</div>
+{lab.paths.map(([,steps,note],i)=><div class="route" data-hops={steps.length} style={"--cycle:"+(steps.length*2.3+1)+"s"} hidden={i!==0}>{i!==2&&<ol>{(steps as string[]).map((step,j)=><li style={'--hop:'+j}><small>0{j+1}</small>{step}</li>)}</ol>}<p>{note}</p>{i===2&&<Network/>}</div>)}
+<small>Illustrative paths · No live network data</small></div>
+<h2>Inside the network</h2><div class="panels">{lab.layers.map(([label,name,note])=><div><small>{label}</small><h3>{name}</h3><p>{note}</p></div>)}</div>
+<h2>Selected services</h2><ProgressNote area="homelab"/><div class="services">{lab.services.map(([area,name,desc])=><details><summary><strong>{area} · {name}</strong></summary><p>{desc}</p></details>)}</div>
+<h2>Keeping it reproducible</h2><p>I keep Docker Compose configurations and service-specific setup notes together in a Git repository. When a change causes problems, I can compare revisions across services.</p><a href="/projects/homelab">View infrastructure project →</a></section></Layout>
+<script>
+const motion=document.querySelector<HTMLButtonElement>('#motion')!
+motion.onclick=()=>{
+ const paused=document.querySelector('.lab')!.classList.toggle('paused')
+ motion.textContent=paused?'Resume motion':'Pause motion'
+ motion.setAttribute('aria-pressed',String(paused))
+}
+const buttons=document.querySelectorAll<HTMLButtonElement>('.trace .switch button')
+buttons.forEach((btn,i)=>btn.onclick=()=>{
+ buttons.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+ document.querySelectorAll<HTMLElement>('.route').forEach((el,j)=>el.hidden=i!==j)
+})
+</script>

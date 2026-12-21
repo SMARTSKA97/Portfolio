@@ -1,0 +1,18 @@
+---
+import ProgressNote from '../../ProgressNote.astro'
+import Layout from '../../Layout.astro'
+import Projects from '../../Projects.astro'
+import Professional from '../../Professional.astro'
+import work from '../../professional.json'
+import {getCollection} from 'astro:content'
+const projects=await getCollection('projects',e=>!e.data.draft)
+---
+<Layout title="Projects"><section class="portfolio"><small>Portfolio</small><h1>Projects<span>.</span></h1>
+<div class="filters"><input type="search" id="filter" placeholder="Search all projects, skills or contributions" aria-label="Search projects"/><select id="category" aria-label="Project category"><option value="">All categories</option>{[...new Set([...projects.map(e=>e.data.category),"Professional"])].map(c=><option>{c}</option>)}</select><select id="technology" aria-label="Technology or topic"><option value="">All tools & topics</option>{[...new Set([...projects.flatMap(e=>e.data.tags),...work.flatMap(e=>e.skills)])].sort().map(t=><option value={t}>{t}</option>)}</select>
+<button id="featured" aria-pressed="false">Featured</button><button id="view">List view</button><button id="reset">Reset</button><output id="count" aria-live="polite">{projects.length+work.length} projects</output></div>
+<details name="portfolio" class="project-group" id="personal" open>
+<summary>Personal projects <small>{projects.length}</small></summary><ProgressNote area="personal"/><Projects/></details>
+<details name="portfolio" class="project-group" id="professional">
+<summary>Professional projects <small>{work.length}</small></summary>
+<ProgressNote area="professional"/><Professional/><a class="more" href="/experience">Roles and outcomes →</a></details>
+</section></Layout>

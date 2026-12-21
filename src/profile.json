@@ -1,0 +1,214 @@
+{
+  "name": "Subhrajit Karmakar",
+  "role": "Full-stack developer",
+  "location": "Kolkata, India",
+  "intro": "I build financial systems at NIC, ship independent products and run a self-hosted homelab.",
+  "email": "ska97.work@gmail.com",
+  "github": "https://github.com/SMARTSKA97",
+  "linkedin": "https://www.linkedin.com/in/ska97",
+  "experience": [
+    {
+      "company": "National Informatics Centre",
+      "role": "Software Engineer Level 2 · Contract · WBiFMS",
+      "dates": "Apr 2026",
+      "description": "Engaged through MyITMate Pvt. Ltd. at NIC, Ministry of Electronics and Information Technology (MeitY), Kolkata.",
+      "end": "Present",
+      "tools": [
+        "Angular",
+        ".NET Core",
+        "PostgreSQL",
+        "SignalR",
+        "RabbitMQ",
+        "Flyway",
+        "MinIO",
+        "R2"
+      ],
+      "highlights": [
+        {
+          "title": "E-Invoice and the document vault",
+          "text": "I worked on invoice and Master Roll invoice flows, electronic signing, server-side PDFs and administration. I used Flyway for migrations and integrated uploads and downloads with the document vault."
+        },
+        {
+          "title": "Leading a four-person team",
+          "text": "I led the rebuild of User Management and Module Management from scratch. We restructured the database that supports both modules and changed how the application retrieves their data. Our redesign of user and module management improved response time by about 18% and concurrent user capacity by about 27%."
+        },
+        {
+          "title": "Real-time status updates",
+          "text": "For contract status updates, I used SignalR to replace roughly ten repeated API calls per screen with push notifications."
+        },
+        {
+          "title": "Asynchronous messaging",
+          "text": "I used RabbitMQ to exchange messages asynchronously between e-Voucher and external applications."
+        }
+      ],
+      "metrics": [
+        [
+          "~18%",
+          "Response time improvement"
+        ],
+        [
+          "~27%",
+          "More concurrent users"
+        ]
+      ],
+      "level": 2
+    },
+    {
+      "company": "National Informatics Centre",
+      "role": "Software Engineer Level 1 · Contract · WBiFMS",
+      "dates": "Oct 2024",
+      "description": "I developed and maintained e-Billing, e-Voucher and JIT-Billing for the West Bengal Integrated Financial Management System (WBiFMS). I worked through Akiko Sherman Infotech Ltd. and Aeologic Technologies.",
+      "end": "Mar 2026",
+      "tools": [
+        "Angular",
+        "C#",
+        "ASP.NET Core",
+        "PostgreSQL"
+      ],
+      "highlights": [
+        {
+          "title": "IFMS 3.0 Billing and WBJITBilling",
+          "text": "I worked on workflow checks, beneficiary management and PDF generation in IFMS 3.0. In WBJITBilling I built reports and dashboard features, added PDF QR validation and improved the billing flow with a stepper."
+        },
+        {
+          "title": "From query to PDF",
+          "text": "Generating a billing document involves retrieving the records and laying them out on the page. I refactored the queries and tuned the configuration of jsPDF and PDFsharp. Together those changes improved rendering performance by 78%."
+        },
+        {
+          "title": "Application architecture",
+          "text": "I reorganised the .NET Core backend into three layers and broke the Angular frontend into smaller components. The aim was to make changes easier to isolate as the billing modules evolved."
+        },
+        {
+          "title": "Integrations",
+          "text": "I integrated CDAC e-Sign for digital signatures, OTP authentication and ngx-translate for multilingual screens."
+        }
+      ],
+      "metrics": [
+        [
+          "78%",
+          "PDF rendering improvement"
+        ]
+      ],
+      "level": 1
+    }
+  ],
+  "about": "Outside work, I train for endurance events and write about the miles and the software on Ultra Yatra.",
+  "blog": "https://ultra-yatra.ska97homelab.uk/",
+  "skills": {
+    "Frontend": [
+      "Angular",
+      "TypeScript",
+      "RxJS",
+      "HTML",
+      "CSS",
+      "Astro"
+    ],
+    "Backend": [
+      "C#",
+      ".NET Core",
+      "REST APIs",
+      "Entity Framework Core",
+      "SignalR",
+      "RabbitMQ"
+    ],
+    "Data": [
+      "PostgreSQL",
+      "Redis",
+      "Flyway"
+    ],
+    "Hosting": [
+      "Docker",
+      "Render",
+      "Cloudflare Pages",
+      "Neon",
+      "Upstash"
+    ],
+    "Testing and delivery": [
+      "xUnit",
+      "Cypress",
+      "GitHub Actions",
+      "Git",
+      "Postman",
+      "Swagger",
+      "Jira"
+    ],
+    "Infrastructure": [
+      "Portainer",
+      "Docker Compose",
+      "Cloudflare Tunnel",
+      "Tailscale",
+      "OpenWrt",
+      "AdGuard",
+      "VLANs",
+      "MinIO",
+      "R2"
+    ],
+    "Programming": [
+      "C",
+      "C++",
+      "Java",
+      "Python",
+      "JavaScript"
+    ],
+    "Professional practice": [
+      "Team leadership",
+      "API documentation",
+      "Workflow validation",
+      "PDF generation",
+      "QR validation"
+    ]
+  },
+  "current": {
+    "focus": "Alongside my work on financial systems, I’m pursuing my MCA and working on FinPlanner.",
+    "items": [
+      [
+        "Building",
+        "FinPlanner",
+        "/projects/financial-planner"
+      ],
+      [
+        "Studying",
+        "MCA at IGNOU",
+        "/education"
+      ],
+      [
+        "Exploring",
+        "Self-hosting and networking",
+        "/homelab"
+      ],
+      [
+        "Training",
+        "Endurance cycling",
+        "/beyond-code"
+      ]
+    ]
+  },
+  "languages": [
+    [
+      "Bengali",
+      "Native or bilingual"
+    ],
+    [
+      "Hindi",
+      "Full professional proficiency"
+    ],
+    [
+      "English",
+      "Limited working proficiency"
+    ]
+  ],
+  "influences": [
+    [
+      "Public service",
+      "Working on government billing software has shaped how I think about validation, traceable documents and reliable workflows."
+    ],
+    [
+      "Self-hosting",
+      "Running services at home makes me consider what happens after a deployment, from remote access to day-to-day maintenance."
+    ],
+    [
+      "Endurance sports",
+      "Comparing rides over time gives me practical questions to explore with training data."
+    ]
+  ]
+}

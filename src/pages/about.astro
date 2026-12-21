@@ -1,0 +1,22 @@
+---
+import Layout from '../Layout.astro'
+import p from '../profile.json'
+---
+<Layout title="About me"><section class="story"><small>{p.name} / {p.location}</small><h1>About me<span>.</span></h1>
+<p class="lead">I’m Subhrajit, a full-stack developer in Kolkata. I like following a problem all the way through a system.</p>
+<p>Take a slow billing document. The wait is visible on screen, but fixing it meant looking at both the database queries and the way we generated the PDF. That’s the part of my work at NIC I enjoy most.</p>
+<h2>What I build for myself</h2><p>Splitting a dinner bill sounds straightforward. Then someone pays by credit card, earns cashback and splits the payment. Working through details like these is how I built <a href="/projects/financial-planner">FinPlanner</a>.</p>
+<p>I also run a <a href="/homelab">home server</a>. Writing down how each service works is a favour to the person who has to maintain it months later. Usually, that’s me.</p>
+<h2>Where I started</h2>
+<p>In college, I programmed an Arduino Nano to control a soft drink dispenser. I also spent time customising Android ROMs, testing changes for stability and tracking down bugs. Both gave me a reason to look underneath a familiar interface.</p>
+<h2>How I work</h2>
+<p>I often start with a question about what happens when someone repeats an action. Does every screen need to keep asking the server whether a contract has changed? Should the database do the same work each time someone opens a budget?</p>
+<p>Those two questions led me to different answers. At NIC I used SignalR to send updates when a status changed. In FinPlanner I used Redis to reuse data that had already been fetched.</p>
+<h2>Learning by explaining</h2>
+<p>Tutoring students in computer science gives me a useful test of my own understanding. If I can’t walk through what a small program does with a concrete example, I have more work to do. I bring that habit to my setup notes and technical writing too.</p>
+<div class="links"><a href="/education">Education →</a><a href="/certifications">Certifications →</a></div><br/><a href="/beyond-code">Away from the keyboard →</a>
+</section>
+<section class="profile"><h2>Skills</h2>{Object.entries(p.skills).map(([title,tools])=><div class="skill"><strong>{title}</strong><div class="tags">{tools.map(t=><a href={'/uses?skill='+encodeURIComponent(t)}><b>{t}</b></a>)}</div></div>)}
+<h2>Languages</h2>{p.languages.map(([lang,level])=><div class="skill"><strong>{lang}</strong>{level}</div>)}
+<h2>What influences my work</h2><div class="panels">{p.influences.map(([title,detail])=><div><h3>{title}</h3><p>{detail}</p></div>)}</div>
+<div class="links"><a href="/experience">Experience →</a><a href="/certifications">Certifications →</a><a href={p.linkedin}>LinkedIn ↗</a></div></section></Layout>

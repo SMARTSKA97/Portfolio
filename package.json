@@ -1,0 +1,42 @@
+{
+  "name": "portfolio",
+  "version": "1.0.0",
+  "description": "Subhrajit Karmakar \u00b7 Astro portfolio",
+  "main": "index.js",
+  "scripts": {
+    "test": "node check.mjs",
+    "dev": "astro dev",
+    "resume": "pdflatex -halt-on-error -output-directory=node_modules resume.tex && node -e \"require('node:fs').copyFileSync('node_modules/resume.pdf','public/resume.pdf')\"",
+    "build": "astro build",
+    "preview": "astro preview",
+    "postbuild": "node scripts/validate.mjs",
+    "deploy": "wrangler deploy",
+    "bundle": "wrangler deploy --dry-run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SMARTSKA97/portfolio.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/SMARTSKA97/portfolio/issues"
+  },
+  "homepage": "https://github.com/SMARTSKA97/portfolio#readme",
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@iconify-json/devicon-plain": "^1.2.85",
+    "@iconify-json/lucide": "^1.2.168",
+    "@iconify-json/simple-icons": "^1.2.107",
+    "astro": "^7.5.2",
+    "htmlparser2": "^12.0.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1",
+    "wrangler": "^4.176.0"
+  }
+}

@@ -1,0 +1,34 @@
+---
+import Layout from '../Layout.astro'
+import Projects from '../Projects.astro'
+import p from '../profile.json'
+
+import {getCollection} from 'astro:content'
+import {months} from '../time'
+const projects=await getCollection('projects',e=>!e.data.draft)
+const credentials=await getCollection('certifications',e=>!e.data.draft)
+import work from '../professional.json'
+const stats=[[Math.floor(p.experience.reduce((n,e)=>n+months(e.dates,e.end),0)/12)+'+','Years in software','/experience'],[projects.length,'Personal projects','/projects#personal'],[work.length,'Professional projects','/projects#professional'],[credentials.length,'Credentials','/certifications'],['30+','Containers deployed','/homelab']]
+const paths=Array.from({length:36},(_,i)=>Array.from({length:101},(_,j)=>{
+ const x=j*6
+ const hill=(center:number,width:number)=>Math.exp(-(((x-center)/width)**2))
+ const y=250+i*3.3-(185-i*2)*hill(345+i*2,76+i*.7)-(98-i)*hill(173-i,87)-65*hill(540-i*3,55)+8*Math.sin(x/24+i*.07)+4*Math.sin(x/11-i*.1)
+ return (j?'L':'M')+x+' '+y.toFixed(1)
+}).join(''))
+---
+<Layout title={p.role}><div class="hero">
+<svg viewBox="0 0 600 460" aria-hidden="true">{paths.map(d=><path d={d}/>)} </svg>
+<small><span>●</span> {p.role} &nbsp; / &nbsp; {p.location}</small>
+<h1>{p.name.split(' ')[0]}<br/>{p.name.split(' ').slice(1).join(' ')}<span>.</span></h1>
+<p>{p.intro}</p><div class="links"><a class="cta" href="/projects">Explore work →</a><a href={p.github}>GitHub ↗</a><a href="/resume">Résumé ↗</a></div>
+</div>
+
+<div class="facts">{stats.map(([value,label,url])=><a href={String(url)}><strong>{value}</strong>{label}</a>)}</div>
+<section id="work"><h2>Selected personal work</h2><Projects limit={3}/><a class="more" href="/projects">All projects →</a></section>
+<section><small>At work · NIC</small><h2>Faster billing documents<span>.</span></h2><p>I improved PDF rendering performance by 78% by refactoring queries and tuning the PDF libraries.</p><div class="links"><a href="/experience">Experience →</a><a href="/projects#professional">Professional projects →</a></div></section>
+<section><small>Currently</small><h2>{p.experience[0].role.split(' · ')[0]} at NIC</h2><p>{p.current.focus}</p><div class="links"><a href="/now">What I’m doing →</a><a href="/uses">My setup →</a></div></section>
+<section><small>Engineering</small><h2>Tools I work with</h2>
+{Object.entries(p.skills).map(([name,items])=><div class="skill"><strong>{name}</strong><div class="tags">{items.map(item=><a class="skill-link" href={'/uses?skill='+encodeURIComponent(item)}><b>{item}</b></a>)}</div></div>)}
+<a class="more" href="/homelab">Explore my homelab →</a></section>
+<section><small>Background</small><h2>Education and training</h2><p>I studied computer science at Acharya Prafulla Chandra College and am pursuing my MCA at IGNOU alongside my work at NIC.</p><div class="links"><a href="/education">Academic timeline →</a><a href="/certifications">Certifications →</a></div></section>
+<section><h2>Beyond code</h2><p>{p.about}</p><a href="/beyond-code">Outside work →</a></section></Layout>

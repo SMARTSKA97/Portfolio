@@ -1,0 +1,11 @@
+---
+import Layout from '../Layout.astro'
+import education from '../education.json'
+---
+<Layout title="Education">
+<section class="record"><small>Academic background</small><h1>Education<span>.</span></h1>
+<ol class="timeline">{education.map(entry=><li class="entry"><small>{entry.year}</small><div>
+<h2>{entry.title}</h2><div>{entry.school}</div>
+{'grade' in entry&&<div class="tags"><b>{entry.grade}</b></div>}
+{'note' in entry&&<p>{entry.note}</p>}</div></li>)}</ol>
+<a class="more" href="/certifications">View certifications →</a></section></Layout>

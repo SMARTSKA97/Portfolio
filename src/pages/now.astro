@@ -1,0 +1,5 @@
+---
+import Layout from '../Layout.astro'
+import p from '../profile.json'
+---
+<Layout title="Now"><section class="story"><small>{p.location}</small><h1>Now<span>.</span></h1><p class="lead">{p.current.focus}</p>{[['Working',p.experience[0].role,'/experience'],...p.current.items].map(([key,name,url])=><div class="skill"><strong>{key}</strong><a href={url}>{name} →</a></div>)}</section></Layout>

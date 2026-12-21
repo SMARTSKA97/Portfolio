@@ -1,0 +1,51 @@
+---
+const {name,editor,stage,posts}=Astro.props
+---
+<figure class="publish" aria-label={name+' publishing example'}>
+<figcaption>Publishing demo <button type="button" class="play">Pause</button></figcaption>
+<div class="flow">
+<div class="panel"><small>{editor}</small><strong>{posts[0]}</strong>
+<div class="status" aria-hidden="true"><span>Draft</span><span>Published</span>⌄</div>
+<div class="menu" aria-hidden="true">Draft<div>Published ✓</div></div>
+</div>
+<div class="bridge">{stage}<div></div></div>
+<div class="panel feed"><small>{name}</small>
+<div class="stack">{posts.map(post=><div class="post"><i></i>{post}</div>)}</div>
+</div></div>
+</figure>
+<style>
+.publish{margin:0;min-width:0;padding:clamp(14px,2vw,32px);border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--accent) 4%,var(--bg))}
+figcaption{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;font-size:14px}
+button{background:var(--bg);border:1px solid var(--line);border-radius:20px;color:inherit;padding:8px 16px;cursor:pointer}
+.flow{display:grid;grid-template-columns:1fr 20% 1.1fr;align-items:center}
+.panel{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;min-width:0}
+small{display:block;margin-bottom:16px;font-size:11px}
+.status,.menu{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:1fr auto;margin-top:12px}
+.status span{grid-area:1/1}
+.status span:first-child{animation:draft 10s infinite}
+.status span+span{color:var(--accent);animation:live 10s infinite}
+.menu{position:absolute;left:14px;right:14px;bottom:12px;background:var(--bg);display:block;box-shadow:0 10px 30px #0003;animation:choose 10s infinite}
+.menu div{color:var(--accent);margin-top:6px;background:color-mix(in srgb,var(--accent) 12%,transparent);padding:4px}
+.bridge{text-align:center;font-size:12px;padding:6px}
+.bridge div{height:3px;background:var(--line);margin:8px 0}
+.bridge div:after{display:block;content:'';height:100%;background:var(--accent);transform-origin:left;animation:send 10s infinite}
+.stack{display:grid;gap:8px;overflow:hidden}
+.post{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;height:54px;font-size:13px;line-height:1.2;background:color-mix(in srgb,currentColor 5%,transparent);animation:shift 10s infinite}
+i{background:var(--line);flex:0 0 22px;height:100%;border-radius:5px}
+.post:first-child{animation:arrive 10s infinite;background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.post:first-child i{background:var(--accent)}
+@keyframes draft{0%,30%,96%,100%{opacity:1}33%,92%{opacity:0}}
+@keyframes live{0%,30%,96%,100%{opacity:0}33%,92%{opacity:1}}
+@keyframes choose{0%,10%,32%,100%{opacity:0;transform:translateY(-6px)}15%,28%{opacity:1;transform:none}}
+@keyframes send{0%,35%,96%,100%{transform:scaleX(0)}55%,91%{transform:scaleX(1)}}
+@keyframes shift{0%,55%,98%,100%{transform:translateY(-62px)}65%,90%{transform:none}}
+@keyframes arrive{0%,60%,96%,100%{opacity:0;transform:translateY(-16px) scale(.92)}69%,90%{opacity:1;transform:none}}
+.paused *,.paused *:after{animation-play-state:paused!important}
+@media(max-width:560px){.flow{grid-template-columns:1fr}.bridge{padding:12px 20% 4px}.panel{padding:12px}}
+@media(prefers-reduced-motion:reduce){.publish *,.publish *:after{animation:none!important}.menu,.status span:first-child,.play{display:none}}
+</style>
+<script>
+for(const button of document.querySelectorAll<HTMLButtonElement>('.publish .play')){
+ button.onclick=()=>{button.textContent=button.closest('figure')!.classList.toggle('paused')?'Resume':'Pause'}
+}
+</script>

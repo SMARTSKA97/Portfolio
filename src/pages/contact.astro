@@ -1,0 +1,7 @@
+---
+import Layout from '../Layout.astro'
+import p from '../profile.json'
+---
+<Layout title="Get in touch"><section class="story"><small>{p.name} / {p.location}</small><h1>Get in touch<span>.</span></h1>
+<p class="lead">Have a project in mind or a question about something I’ve built? Email me in {p.location}.</p><div class="contact-actions"><a class="cta" href={'mailto:'+p.email}>Write to me ↗</a>
+ <button class="copy" data-email={p.email}>Copy email</button></div><p id="feedback" role="status"></p></section></Layout>

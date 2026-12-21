@@ -1,0 +1,25 @@
+---
+const {id}=Astro.props
+const flows:Record<string,string[][]>={
+ 'financial-planner':[['Angular','Budget and credit card screens'],['.NET API','Handles requests and coordinates recurring payments with a hosted worker.'],['PostgreSQL','Persistent financial records, with Redis caching repeated reads.']],
+ 'ultra-yatra':[['Notion','Drafts and published entries'],['Astro','Turns content into static pages at build time.'],['Cloudflare Pages','Serves the published files.']],
+ homelab:[['Cloudflare','Selected incoming requests'],['Tunnel','Outbound connection via cloudflared'],['Docker Compose','Runs the application containers.']]
+}
+---
+{flows[id]&&<div class="flow">{flows[id].map(([name,detail])=><details class="note"><summary>{name}</summary><p>{detail}</p></details>)}</div>}
+{id==='homelab'&&<a href="/homelab">Explore services →</a>}
+{['financial-planner','healthos','cyclinganalyser','chronora','mdviewer','cubetrainer'].includes(id)&&<div class="demo" data-demo={id}><small>Interactive example · Sample data</small>
+{id==='financial-planner'&&<>
+<h2>What’s left this month?</h2>
+<label>Cash ₹ <input type="number" min="0" value="10000"/></label>
+<label>Card debt ₹ <input type="number" min="0" value="2000"/></label>
+<label>Weekly expense ₹ <input type="number" min="0" value="500"/></label>
+<label>Month <input type="month" value="2026-12"/></label>
+<label>Due day <select>{['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(day=><option>{day}</option>)}</select></label></>}
+{id==='healthos'&&<><h2>Time in training zones</h2><label>History <select><option>Example session</option><option>No recorded data</option></select></label></>}
+{id==='cyclinganalyser'&&<><h2>Five-minute average power</h2><label>Start minute <input type="range" min="0" max="25" value="10"/></label></>}
+{id==='chronora'&&<><h2>Countdown</h2><label>Event date <input type="date"/></label></>}
+{id==='mdviewer'&&<><h2>Markdown preview</h2><label>Try # headings and **bold**<textarea rows="4">{'# Training log\nA **steady** ride.'}</textarea></label></>}
+{id==='cubetrainer'&&<><h2>Explore cube orientation</h2><div class="cube">{['F','R','B','L','U','D'].map((letter,i)=><b style={'transform:rotate'+(i<4?'Y('+i*90:'X('+(i===4?90:-90))+'deg) translateZ(45px)'}>{letter}</b>)}</div><label>Rotate view <input type="range" min="-180" max="180" value="30"/></label></>}
+<div class="bars"></div><output aria-live="polite"></output></div>}
+<script>import './demos.js'</script>

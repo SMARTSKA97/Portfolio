@@ -1,0 +1,21 @@
+---
+import Layout from '../Layout.astro'
+import {changes,formatDay} from '../updates'
+---
+<Layout title="Changelog">
+<section class="story">
+<small>Portfolio updates</small>
+<h1>Changelog<span>.</span></h1>
+{changes.map(change=><article>
+ <time datetime={change.date}>{formatDay(change.date)}</time>
+ <h2>{change.title}</h2>
+ <ul>{change.items.map(item=><li>{item}</li>)}</ul>
+</article>)}
+</section>
+</Layout>
+<style>
+article{margin:auto;border-top:1px solid var(--line);padding-block:28px}
+time{color:var(--accent);font-size:14px}
+article h2{margin-top:12px}
+li{color:var(--muted);margin-block:12px}
+</style>

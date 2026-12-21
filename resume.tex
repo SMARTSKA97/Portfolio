@@ -1,0 +1,55 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\heading}[1]{\vspace{5pt}\par{\large\bfseries #1}\par\hrule\vspace{3pt}}
+\begin{document}
+{\LARGE\bfseries Subhrajit Karmakar}\hfill Full-stack Developer, Kolkata, India
+
+\href{mailto:ska97.work@gmail.com}{ska97.work@gmail.com} \hfill
+\href{https://github.com/SMARTSKA97}{github.com/SMARTSKA97} \hfill
+\href{https://www.linkedin.com/in/ska97}{linkedin.com/in/ska97}
+
+\heading{Experience}
+\textbf{National Informatics Centre, MeitY} \hfill Kolkata, India
+
+\textbf{Software Engineer Level 2} --- Contract via MyITMate Pvt. Ltd. \hfill Apr 2026 -- Present
+
+Led four engineers in redesigning User Management and Module Management for WBiFMS. Restructured database access, improving response time by about 18\% and concurrent capacity by 27\%.
+
+Built E-Invoice workflows for Master Roll invoices, electronic signing and server-generated PDFs. Managed Flyway migrations and document uploads and downloads with MinIO and R2.
+
+Replaced roughly ten repeated API calls per screen with SignalR status updates. Integrated RabbitMQ messaging between e-Voucher and external applications.
+
+\textbf{Software Engineer Level 1} \hfill Oct 2024 -- Mar 2026
+
+Contract via Akiko Sherman Infotech Ltd. and Aeologic Technologies.
+
+Implemented workflow validation and beneficiary management for IFMS 3.0 Billing. Improved PDF rendering performance by 78\% through query refactoring and tuning jsPDF and PDFsharp.
+
+Developed WBJITBilling reports, dashboard and QR validation. Integrated CDAC e-Sign and split the Angular stepper workflow into reusable components.
+
+\heading{Technical skills}
+\textbf{Application development} \quad C\#, ASP.NET Core, EF Core, Angular, TypeScript, RxJS, Astro
+
+\textbf{Data and messaging} \quad PostgreSQL, Redis, Flyway, RabbitMQ, SignalR
+
+\textbf{Infrastructure and testing} \quad Docker, Cloudflare, GitHub Actions, xUnit, Cypress
+
+\heading{Selected projects}
+\textbf{FinPlanner} --- Built an Angular and .NET finance dashboard. Cached budget reads in Redis to reduce repeated PostgreSQL reads by about 40\%. Scheduled recurring payments with a hosted worker.
+
+\textbf{Ultra Yatra and Daily Deploy} --- Built publishing workflows using a Notion database for endurance writing and a dedicated editor for engineering articles.
+
+\textbf{Homelab} --- Deployed 30+ containers via Portainer on Ubuntu Server. Managed OpenWrt, VLANs, AdGuard, Cloudflare Tunnel and Tailscale.
+
+\heading{Education}
+\textbf{Master of Computer Applications}, Indira Gandhi National Open University \hfill Expected Jan 2027
+
+\textbf{B.Sc. Computer Science}, Acharya Prafulla Chandra College, WBSU \hfill 2019, 77.5\%
+
+\heading{Selected credentials}
+HackerRank --- Software Engineer, SQL (Advanced), Angular (Intermediate), REST API (Intermediate)
+\end{document}

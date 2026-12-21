@@ -1,0 +1,81 @@
+[
+  {
+    "id": "ifms-billing",
+    "name": "IFMS 3.0 Billing",
+    "focus": "From beneficiary records to a printable bill",
+    "work": [
+      "Implemented workflow validations for billing.",
+      "Worked on beneficiary management and PDF generation."
+    ],
+    "skills": [
+      "Workflow validation",
+      "Beneficiary management",
+      "PDF generation"
+    ],
+    "level": 1
+  },
+  {
+    "id": "wbjit",
+    "name": "WBJITBilling",
+    "focus": "Guided billing and document verification",
+    "work": [
+      "Improved the UI flow with a stepper and split large components into smaller child components.",
+      "Built reporting and dashboard features, added PDF QR validation and integrated CDAC e-Sign."
+    ],
+    "skills": [
+      "Angular",
+      "Reporting",
+      "QR validation",
+      "CDAC e-Sign"
+    ],
+    "level": 1
+  },
+  {
+    "id": "e-invoice",
+    "name": "E-Invoice",
+    "focus": "Invoice preparation, signing and document storage",
+    "work": [
+      "Worked on invoices, Master Roll invoices, e-signing and server-side PDF generation.",
+      "Handled Flyway migrations, RabbitMQ messaging and administration features.",
+      "Implemented document vault uploads and downloads using MinIO and R2."
+    ],
+    "skills": [
+      "Flyway",
+      "RabbitMQ",
+      "MinIO",
+      "R2",
+      "PDF generation"
+    ],
+    "level": 2
+  },
+  {
+    "id": "user-management",
+    "name": "User Management",
+    "focus": "Team leadership and user administration",
+    "work": [
+      "Led a four-person team on the User Management redesign.",
+      "Built screens from a shared UI template, documented APIs and implemented workflow validation."
+    ],
+    "skills": [
+      "Team leadership",
+      "API documentation",
+      "Workflow validation"
+    ],
+    "level": 2
+  },
+  {
+    "id": "module-management",
+    "name": "Module Management",
+    "focus": "Team leadership and module administration",
+    "work": [
+      "Led the same four-person team on Module Management.",
+      "Adapted the UI template for module administration, documented the APIs and validated the workflow."
+    ],
+    "skills": [
+      "Team leadership",
+      "API documentation",
+      "Workflow validation"
+    ],
+    "level": 2
+  }
+]

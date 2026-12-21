@@ -1,0 +1,103 @@
+---
+import '@fontsource-variable/geist'
+import './style.css'
+import './ui.css'
+import './experience.css'
+import './refine.css'
+import './polish.css'
+import './updates.css'
+import {evolving,updated,formatDay,sections} from './updates.ts'
+import {skillsFor} from './credentialSkills'
+import professional from './professional.json'
+import p from './profile.json'
+
+
+import {decorate,icon} from './tools'
+const body=decorate(await Astro.slots.render('default')).replace(/<a\b([^>]*?href="https?:\/\/[^"]+"[^>]*)>/gi,(_,attrs)=>'<a'+attrs.replace(/ (target|rel)="[^"]*"/g,'')+' target="_blank" rel="noopener noreferrer">')
+import {getCollection} from 'astro:content'
+const links=[['Projects','/projects'],['Experience','/experience'],['About','/about'],['Education','/education'],['Certifications','/certifications'],['Homelab','/homelab'],['Writing','/writing'],['Beyond code','/beyond-code'],['Contact','/contact']]
+const topics:Record<string,string>={
+ '/experience':p.experience.map(e=>[e.company,e.role,e.tools.join(' '),...e.highlights.map(h=>h.title)].join(' ')).join(' '),
+ '/education':(await import('./education.json')).default.map(e=>e.title+' '+e.school).join(' '),
+ '/certifications':(await getCollection('certifications',x=>!x.data.draft)).map(e=>e.data.title+' '+e.data.issuer).join(' '),
+ '/':Object.values(p.skills).flat().join(' '),'/homelab':'Docker Compose network Immich Forgejo Paperless Cloudflare Uptime Kuma',
+ '/beyond-code':'cycling running swimming endurance Zwift','/writing':'Ultra Yatra Daily Deploy Notion','/contact':'email LinkedIn GitHub'
+}
+const certs=await getCollection('certifications',x=>!x.data.draft)
+const pages=[['Changelog','/changelog'],['Now','/now'],['Uses','/uses'],['Home','/'],...links,['Résumé','/resume']]
+const entries=await getCollection('projects',x=>!x.data.draft)
+const {title,description}=Astro.props
+const summary=description||body.match(/<p[^>]*>(.*?)<\/p>/s)?.[1]?.replace(/<svg.*?<\/svg>|<[^>]+>|&nbsp;/gs,'').slice(0,160)||p.intro
+const origin=import.meta.env.SITE_URL||Astro.url.origin
+const canonical=new URL(Astro.url.pathname,origin)
+
+
+const project=entries.find(x=>Astro.url.pathname.replace(/\/$/,'')==='/projects/'+x.id)
+const schema={'@context':'https://schema.org','@type':project?'SoftwareSourceCode':'WebPage',name:title,url:canonical.href,description:summary,author:{'@type':'Person',name:p.name,jobTitle:p.role,sameAs:[p.github,p.linkedin]}}
+const ga=import.meta.env.PUBLIC_GA_ID
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title} · {p.name}</title><meta name="description" content={summary}/>
+<link rel="icon" href="/mark.svg"/>
+{title!=='Page not found'&&<link rel="canonical" href={canonical}/>}
+<meta property="og:type" content="website"/><meta property="og:title" content={title+' · '+p.name}/><meta property="og:description" content={summary}/><meta property="og:url" content={canonical}/><meta property="og:image" content={new URL(project?'/share/'+project.id+'.png':'/social.png',origin)}/><meta name="twitter:card" content="summary_large_image"/>
+{title==='Page not found'&&<meta name="robots" content="noindex"/>}
+<script is:inline>try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')}catch{}</script>
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}></script>
+<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Portfolio projects"/>
+{ga&&<meta name="ga-id" content={ga}/>}
+<script is:inline>try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')}catch{}</script>
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}></script>
+<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Portfolio projects"/>
+{import.meta.env.PUBLIC_ANALYTICS_DOMAIN&&<script is:inline defer data-domain={import.meta.env.PUBLIC_ANALYTICS_DOMAIN} src="https://plausible.io/js/script.js"></script>}
+</head><body id="top">
+
+<a class="skip" href="#main">Skip to content</a><div id="progress"></div>
+<header id="bar"><a class="logo" href="/">ska97<span>.</span></a>
+{evolving && <button id="evolving" aria-label="Evolving · Portfolio status" aria-haspopup="dialog" aria-controls="status-dialog"><span>Evolving</span></button>}
+<nav id="nav" aria-label="Main">
+{[2,1,0,5].map(i=>links[i]).map(([label,url])=><a href={url} aria-current={Astro.url.pathname.startsWith(url)?'page':undefined}>{label}</a>)}
+<details id="more"><summary>More<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.7"/></svg></summary><div>{[links[3],links[4],links[6],links[7],['Résumé','/resume'],['Now','/now'],['Uses','/uses'],['Changelog','/changelog']].map(([label,url])=><a href={url} aria-current={Astro.url.pathname.startsWith(url)?'page':undefined}>{label}</a>)}</div></details>
+<a href="/contact" class="reach">Contact ↗</a></nav><button id="search" aria-label="Search site Ctrl K" title="Search (Ctrl K)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd></button>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menu ☰</button><button id="theme" aria-label="Toggle light and dark theme">☼</button></header>
+ {evolving && <dialog id="status-dialog" aria-labelledby="status-title">
+<form method="dialog"><button autofocus aria-label="Close portfolio status">Close ×</button></form>
+<h2 id="status-title">This portfolio is a work in progress.</h2>
+<p>You can explore my work now. Here’s what I’m updating.</p>
+<ul>{Object.values(sections).filter(Boolean).map(label=><li>{label}</li>)}</ul>
+<a href="/changelog">See recent updates →</a>
+</dialog>}
+<dialog id="palette" aria-label="Search site"><form method="dialog"><button>Close ×</button></form>
+<input type="search" aria-label="Search pages and projects" placeholder="Search pages, projects and tools" autofocus/>
+<div id="results"><div id="recent"></div><small>Quick actions</small><button data-action="theme">Toggle theme</button><button data-action="email" data-address={p.email}>Copy email</button><a href="/resume.pdf" download="Subhrajit-Karmakar.pdf">Download résumé PDF</a><small>Pages</small>{pages.map(([label,url])=><a href={url} data-terms={topics[url]}>{label}</a>)}<small>Credentials</small>{certs.map(({id,data})=><a href={'/certifications?open='+id} data-terms={[data.issuer,...skillsFor(id,data.skills)].join(' ')}>{data.title}</a>)}<small>Professional projects</small>{professional.map(item=><a href={'/projects/work/'+item.id} data-terms={['NIC professional projects',item.focus,...item.work,...item.skills].join(' ')}>{item.name}</a>)}<small>Personal projects</small>{entries.map(({id,data})=><a data-terms={[data.summary,...data.tags,data.category].join(' ')} href={'/projects/'+id}>Projects / {data.title}</a>)}</div>
+<p hidden>No matches. Try a different keyword.</p></dialog>
+{ga&&<dialog id="privacy" aria-label="Analytics preferences"><form method="dialog"><button>Close ×</button></form><h2>Visitor analytics</h2><p>Allow Google Analytics to measure visits and report an aggregate visitor count? Change your choice in the footer.</p><div class="links"><button data-choice="yes">Allow</button><button data-choice="no">Decline</button></div></dialog>}
+<main id="main" set:html={body}></main>
+<footer><div class="foot">
+<div><a class="logo" href="/">ska97<span>.</span></a><p>{p.name}<br/>{p.role} · {p.location}</p><a href={'mailto:'+p.email}>{p.email} ↗</a></div>
+<div><small>Work</small><a href="/projects">Projects</a><a href="/experience">Experience</a><a href="/certifications">Certifications</a><a href="/resume">Résumé</a></div>
+<div><small>Explore</small><a href="/about">About</a><a href="/homelab">Homelab</a><a href="/beyond-code">Beyond code</a><a href="/writing">Writing</a></div>
+<div><small>Connect</small><a href="/contact">Contact</a><a href={p.linkedin} target="_blank" rel="noopener noreferrer"><Fragment set:html={icon('LinkedIn')}/> LinkedIn ↗</a><a href={p.github} target="_blank" rel="noopener noreferrer"><Fragment set:html={icon('GitHub')}/> GitHub ↗</a><a href="/feed.xml">Project RSS</a></div>
+</div>
+<div class="baseline"><small>© {new Date().getFullYear()} {p.name}</small><a href="/changelog" class="maintenance">{evolving?'Actively maintained':'Changelog'}{updated && <> · Last updated <time datetime={updated}>{formatDay(updated)}</time></>}</a><span id="visitors" hidden></span>{ga&&<button id="preferences">Analytics preferences</button>}<a href="#top">Back to top ↑</a></div>
+</footer><a href="#top" id="back" aria-label="Back to top" hidden>↑</a>
+<script>
+import "./interface.js"
+import "./analytics.js"
+document.querySelector('#theme')?.addEventListener('click',()=>{
+ const root=document.documentElement
+ root.dataset.theme=root.dataset.theme==='light'?'dark':'light'
+ try{localStorage.theme=root.dataset.theme}catch{}
+})
+document.querySelectorAll<HTMLButtonElement>('.cert:not([data-viewer])').forEach(btn=>btn.onclick=()=>{
+ const modal=document.getElementById(btn.dataset.target!) as HTMLDialogElement
+ const frame=modal.querySelector('iframe')
+ if(frame&&!frame.hasAttribute('src')){
+  frame.src=frame.dataset.src!
+  modal.addEventListener('close',()=>frame.removeAttribute('src'),{once:true})
+ }
+ modal.showModal()
+})
+</script></body></html>
+

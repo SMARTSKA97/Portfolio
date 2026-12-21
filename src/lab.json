@@ -1,0 +1,91 @@
+{
+  "count": "30+",
+  "paths": [
+    [
+      "Cloudflare Tunnel",
+      [
+        "Browser",
+        "Custom domain",
+        "Cloudflare Tunnel",
+        "cloudflared",
+        "Immich"
+      ],
+      "I use my own domain to open Immich in a browser. The cloudflared connector on my network keeps an outbound tunnel to Cloudflare."
+    ],
+    [
+      "Tailscale",
+      [
+        "Personal device",
+        "Tailscale",
+        "Private tunnel",
+        "Home server",
+        "Immich"
+      ],
+      "From a device connected to my Tailscale network, I can reach the same photo library through the private tunnel."
+    ],
+    [
+      "Home network",
+      [
+        "ISP",
+        "Main router",
+        "Mesh Wi-Fi",
+        "Devices"
+      ],
+      "The main router connects my home to the ISP. The mesh extends wireless coverage. Explore the layers below to see how I organise the network."
+    ]
+  ],
+  "layers": [
+    [
+      "Routing",
+      "OpenWrt",
+      "Router configuration and traffic management."
+    ],
+    [
+      "Segmentation",
+      "VLANs",
+      "Logical networks help separate groups of devices."
+    ],
+    [
+      "Name resolution",
+      "AdGuard",
+      "DNS filtering for connected devices."
+    ],
+    [
+      "Clients",
+      "IoT devices",
+      "Connected appliances share the home network with personal devices."
+    ],
+    [
+      "Compute",
+      "Servers",
+      "Hosts for the containers and their persistent storage."
+    ],
+    [
+      "Management",
+      "Portainer",
+      "I use Portainer to deploy and manage more than 30 containers."
+    ]
+  ],
+  "services": [
+    [
+      "Photos",
+      "Immich",
+      "My photo library is available through either remote access route above."
+    ],
+    [
+      "Documents",
+      "Paperless and StirlingPDF",
+      "I organise scanned documents and work with PDF files."
+    ],
+    [
+      "Development",
+      "Forgejo",
+      "Self-hosted Git repositories keep development work available on my own infrastructure."
+    ],
+    [
+      "Monitoring",
+      "Uptime Kuma",
+      "I check whether applications respond, even when their containers are running."
+    ]
+  ]
+}

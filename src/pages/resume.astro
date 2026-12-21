@@ -1,0 +1,16 @@
+---
+import Layout from '../Layout.astro'
+import p from '../profile.json'
+import education from '../education.json'
+import {getCollection} from 'astro:content'
+const certs=await getCollection('certifications',e=>!e.data.draft)
+const projects=await getCollection('projects',e=>!e.data.draft)
+---
+<Layout title="Résumé"><section class="cv"><a class="cta" download="Subhrajit-Karmakar.pdf" href="/resume.pdf">Download résumé · PDF ↓</a>
+<h1>{p.name}</h1>{p.role} · {p.location} · {p.email}
+<div class="links"><a href={p.github}>GitHub</a><a href={p.linkedin}>LinkedIn</a></div>
+<h2>Experience</h2>{p.experience.map(e=><div><strong>{e.company} · {e.dates} – {e.end}</strong><p>{e.role}</p><p>{e.description}</p><ul>{e.highlights.map(h=><li>{h.text}</li>)}</ul></div>)}
+<h2>Technical skills</h2>{Object.entries(p.skills).map(([key,t])=><div><strong>{key}</strong> · {t.join(', ')}</div>)}
+<h2>Selected projects</h2>{projects.filter(e=>e.data.featured).map(({id,data})=><p><a href={'/projects/'+id}>{data.title}</a> · {data.summary}</p>)}
+<h2>Languages</h2>{p.languages.map(l=>l[0]).join(" · ")}<h2>Education</h2>{education.slice(0,2).map(e=><p>{e.title} · {e.school} · {e.year}</p>)}
+{certs.length>0&&<h2>Certifications</h2>}{certs.map(({data})=><p>{data.title} · {data.issuer} · {data.issued}</p>)}</section></Layout>
