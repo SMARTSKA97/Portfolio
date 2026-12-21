@@ -10,8 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "postbuild": "node scripts/validate.mjs",
-    "deploy": "wrangler deploy",
-    "bundle": "wrangler deploy --dry-run"
+    "deploy": "wrangler deploy --config wrangler.worker.jsonc",
+    "bundle": "wrangler deploy --config wrangler.worker.jsonc --dry-run"
   },
   "repository": {
     "type": "git",

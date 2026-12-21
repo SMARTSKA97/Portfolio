@@ -1,6 +1,6 @@
 # Subhrajit Karmakar | Portfolio
 
-Astro builds the portfolio into dist. Cloudflare Workers serves those assets and optionally reads the aggregate GA4 user count. No credentials are needed for local development.
+Astro builds the portfolio into dist. Cloudflare Pages or Workers serves those assets and optionally reads the aggregate GA4 user count. No credentials are needed for local development.
 
 - Use Node 24, run npm ci, then npm run dev.
 - Build and validate with npm run build. Check the Cloudflare bundle using npm run bundle.
