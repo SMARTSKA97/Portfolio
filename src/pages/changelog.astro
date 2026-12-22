@@ -1,21 +1,27 @@
 ---
 import Layout from '../Layout.astro'
 import {changes,formatDay} from '../updates'
+const days = Object.entries(Object.groupBy(changes, change => change.date))
 ---
 <Layout title="Changelog">
 <section class="story">
 <small>Portfolio updates</small>
 <h1>Changelog<span>.</span></h1>
-{changes.map(change=><article>
- <time datetime={change.date}>{formatDay(change.date)}</time>
+{days.map(([date,entries])=><article>
+ <time datetime={date}>{formatDay(date)}</time>
+ <div>{entries?.map(change=><div>
  <h2>{change.title}</h2>
  <ul>{change.items.map(item=><li>{item}</li>)}</ul>
+ </div>)}</div>
 </article>)}
 </section>
 </Layout>
 <style>
 article{margin:auto;border-top:1px solid var(--line);padding-block:28px}
 time{color:var(--accent);font-size:14px}
-article h2{margin-top:12px}
+article{display:grid;gap:1rem;text-align:left}
+article h2{margin-top:0}
+article div+div{margin-top:2rem}
+@media(min-width:720px){article{grid-template-columns:9rem 1fr}time{padding-top:.5rem}}
 li{color:var(--muted);margin-block:12px}
 </style>

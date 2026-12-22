@@ -29,6 +29,11 @@
       "items": ["The launch link opens with a short curtain reveal in your chosen theme. Skip it any time or use reduced motion.", "Private projects are labelled, and a privacy notice explains how the visitor dashboard works."]
     },
     {
+      "date": "2026-12-17",
+      "title": "The Astro rebuild",
+      "items": ["I moved from a single HTML page to a multi-page Astro site with dedicated pages for projects, certifications and my homelab."]
+    },
+    {
       "date": "2026-12-21",
       "title": "Where visits begin",
       "items": ["Explore campaign tags, referring domains, landing pages, clicks and visible time by source in Visitor analytics."]
@@ -90,6 +95,11 @@
         "Compare training totals and view screenshots from my virtual Quarter Everesting ride.",
         "Download a one-page résumé typeset in LaTeX."
       ]
+    },
+    {
+      "date": "2024-10-02",
+      "title": "My first portfolio",
+      "items": ["I built a single HTML page for my projects, skills, education and interests. I then adapted the layout for smaller screens and added a favicon."]
     }
   ]
 }
