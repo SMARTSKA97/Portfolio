@@ -1,4 +1,5 @@
 ---
+import Latest from '../Latest.astro'
 import Layout from '../Layout.astro'
 import Projects from '../Projects.astro'
 import p from '../profile.json'
@@ -16,7 +17,7 @@ const paths=Array.from({length:36},(_,i)=>Array.from({length:101},(_,j)=>{
  return (j?'L':'M')+x+' '+y.toFixed(1)
 }).join(''))
 ---
-<Layout title={p.role}><div class="hero">
+<Layout title={p.role} description={p.intro}><div class="hero">
 <svg viewBox="0 0 600 460" aria-hidden="true">{paths.map(d=><path d={d}/>)} </svg>
 <small><span>●</span> {p.role} &nbsp; / &nbsp; {p.location}</small>
 <h1>{p.name.split(' ')[0]}<br/>{p.name.split(' ').slice(1).join(' ')}<span>.</span></h1>
@@ -29,12 +30,13 @@ const paths=Array.from({length:36},(_,i)=>Array.from({length:101},(_,j)=>{
 <p>I improved PDF rendering performance by refactoring billing queries and tuning the PDF libraries. Later, I led a team of four engineers redesigning user and module management.</p>
 <div class="outcomes">
 {[['78%','Better PDF rendering performance','/experience#level-1'],['~18%','Faster responses','/projects/work/user-management'],['~27%','More concurrent users','/projects/work/module-management']].map(([metric,label,url])=><a href={url}><strong>{metric}</strong>{label} ↗</a>)}
-</div><div class="links"><a href="/experience">Experience →</a><a href="/projects#professional">Professional projects →</a></div></section>
+</div><div class="links"><a href="/recruiter">Recruiter overview →</a><a href="/experience">Experience →</a><a href="/projects#professional">Professional projects →</a></div></section>
 <section><small>Currently</small><h2>{p.experience[0].role.split(' · ')[0]} at NIC</h2><p>{p.current.focus}</p><div class="links"><a href="/now">What I’m doing →</a><a href="/uses">My setup →</a></div></section>
 <section><small>Engineering</small><h2>Tools I work with</h2>
 {Object.entries(p.skills).map(([name,items])=><div class="skill"><strong>{name}</strong><div class="tags">{items.map(item=><a class="skill-link" href={'/uses?skill='+encodeURIComponent(item)}><b>{item}</b></a>)}</div></div>)}
 <a class="more" href="/homelab">Explore my homelab →</a></section>
 <section><small>Background</small><h2>Education and training</h2><p>I studied computer science at Acharya Prafulla Chandra College and am pursuing my MCA at IGNOU alongside my work at NIC.</p><div class="links"><a href="/education">Academic timeline →</a><a href="/certifications">Certifications →</a></div></section>
+<section><h2>Latest writing</h2><Latest limit={1}/><a class="more" href="/writing">Explore both publications →</a></section>
 <section><h2>Beyond code</h2><p>{p.about}</p><a href="/beyond-code">Outside work →</a></section></Layout>
 <style>
 .outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:16px;margin:28px 0}

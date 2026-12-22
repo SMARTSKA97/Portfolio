@@ -1,5 +1,7 @@
 ---
 title: CubeTrainer
+screenshot: /projects/cubetrainer.webp
+screenshotAlt: CubeTrainer algorithm library with case diagrams and training controls.
 summary: A speedcubing timer and case trainer for practising algorithms, measuring solves and finding weak spots.
 highlight: ["Practice progress", "Each solver can mark a case as unlearned, learning or finished.", "The API checks the case identifier and status before saving progress for that user."]
 category: Learning

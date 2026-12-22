@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Ultra Yatra",
+    "items": [
+      {
+        "title": "Tour de Bengal Day 2",
+        "url": "https://ultra-yatra.ska97homelab.uk/blog/tdb-day2/",
+        "date": "2025-10-31"
+      },
+      {
+        "title": "Tour de Bengal Day 1",
+        "url": "https://ultra-yatra.ska97homelab.uk/blog/tdb-day1/",
+        "date": "2025-10-22"
+      },
+      {
+        "title": "Tour de Bengal Day 0",
+        "url": "https://ultra-yatra.ska97homelab.uk/blog/tdb-day0/",
+        "date": "2025-10-20"
+      }
+    ]
+  },
+  {
+    "name": "Daily Deploy",
+    "items": [
+      {
+        "title": "Full-Width Responsive UI & Command Palette Search",
+        "url": "https://thedailydeploy.ska97homelab.uk/journal/full-width-ui-and-command-palette/",
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Staged Media Promotion & Live Deploy Receipts",
+        "url": "https://thedailydeploy.ska97homelab.uk/journal/staged-media-and-deploy-receipts/",
+        "date": "2026-12-14"
+      },
+      {
+        "title": "HealthOS: Multi-Tenant Database Isolation",
+        "url": "https://thedailydeploy.ska97homelab.uk/journal/healthos-multi-tenant-user-id-migrations/",
+        "date": "2026-12-14"
+      }
+    ]
+  }
+]

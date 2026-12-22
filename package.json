@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node check.mjs",
     "analytics:setup": "node scripts/connect-d1.mjs",
+    "writing": "node scripts/writing.mjs",
     "sports": "node scripts/sports.mjs",
     "dashboard": "node scripts/sports.mjs --dashboard",
     "test:sports": "node --test scripts/sports.test.mjs",

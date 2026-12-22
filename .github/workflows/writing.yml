@@ -1,0 +1,28 @@
+name: Update published articles
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run writing
+      - run: npm run build
+      - name: Publish changed article links only
+        run: |
+          git diff --quiet -- src/writing.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- src/writing.json
+          git commit -m "Refresh published article links" -- src/writing.json
+          git push origin HEAD:main

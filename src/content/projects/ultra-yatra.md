@@ -1,5 +1,7 @@
 ---
 title: Ultra Yatra
+screenshot: /projects/ultra-yatra.webp
+screenshotAlt: Ultra Yatra journal and the Tour de Bengal series.
 summary: An endurance journal about rides, nutrition, equipment and returning to training after setbacks.
 highlight: ["Static publishing", "Readers can open a published ride report even when Notion is unavailable.", "Astro reads the published entries at build time. Cloudflare Pages serves the resulting HTML."]
 category: Publishing

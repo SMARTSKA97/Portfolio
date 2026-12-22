@@ -1,0 +1,47 @@
+---
+import lab from './lab.json'
+import {icons} from '@iconify-json/lucide'
+const categories=[...new Set(lab.services.map(row=>row[0]))]
+---
+<div class="catalogue">
+<h2>Container catalogue</h2>
+<p>Selected services from my {lab.count} containers. A single application can use several containers. This directory describes their roles and doesn’t report live status.</p>
+<div class="pick">
+<input type="search" aria-label="Search services" placeholder="Search services or tasks"/>
+<select aria-label="Filter service category"><option value="">All categories</option>{categories.map(c=><option>{c}</option>)}</select>
+<button type="button">Reset</button><output aria-live="polite">{lab.services.length} services</output>
+</div>
+<div class="services">{lab.services.map(([area,name,icon,desc])=><details data-area={area}>
+<summary><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.icons[icon].body}/><div><small>{area}</small><strong>{name}</strong></div></summary>
+<p>{desc}</p></details>)}</div>
+</div>
+<script>
+const root=document.querySelector('.catalogue')!
+const search=root.querySelector('input')!
+const category=root.querySelector('select')!
+const rows=root.querySelectorAll('details')
+function updateCatalogue(){
+ let count=0
+ for(const row of rows){
+  row.hidden=!!(category.value&&category.value!==row.dataset.area)||!row.textContent!.toLowerCase().includes(search.value.trim().toLowerCase())
+  if(!row.hidden)count++
+ }
+ root.querySelector('output')!.textContent=count?count+(count===1?' service':' services'):'No matches. Try a different search.'
+}
+search.oninput=category.onchange=updateCatalogue
+root.querySelector('button')!.onclick=()=>{search.value=category.value='';updateCatalogue()}
+</script>
+<style>
+.pick{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:26px 0}
+.pick :is(input,select,button){font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 14px;min-width:0}
+.pick input{flex:1 1 260px}
+.pick output{color:var(--muted);font-size:14px}
+.catalogue .services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px;align-items:start}
+.catalogue details{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0}
+.catalogue details[open],.catalogue details:hover{border-color:var(--accent)}
+.catalogue summary{display:flex;align-items:center;gap:14px;padding:0;text-align:left}
+.catalogue summary:after{margin-left:auto}
+.catalogue strong{display:block;overflow-wrap:anywhere}
+.catalogue svg{color:var(--accent);flex:none}
+.catalogue details p{margin:16px 0 0;font-size:15px}
+</style>

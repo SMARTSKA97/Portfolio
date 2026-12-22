@@ -1,5 +1,7 @@
 ---
 title: FinPlanner
+screenshot: /projects/financial-planner.webp
+screenshotAlt: FinPlanner homepage showing a sample spendable cash calculation.
 summary: Track spendable cash, card debt and recurring commitments in one place.
 featured: true
 order: 1

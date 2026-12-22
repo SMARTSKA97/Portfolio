@@ -82,5 +82,12 @@ for(const [i,label] of [[0,'LinkedIn'],[5,'social'],[6,'portfolio_launch'],[7,'l
 }
 assert.equal(new Map(traffic.insights.sourceClicks).get('LinkedIn · Resume PDF'),1)
 assert.equal(new Map(traffic.insights.sourceTime).get('LinkedIn'),42)
+for(const [index,path] of ['/projects/healthos','/resume','/contact'].entries()){
+ await visit({'x-page':path,'x-stage':String(index+1),'x-session':'0','x-first':'0'})
+}
+const journey=(await get('?days=1')).insights.journey
+assert.equal(journey.project,1)
+assert.equal(journey.resume,1)
+assert.equal(journey.contact,1)
 sql.close()
 console.log('First-party analytics SQLite tests passed')

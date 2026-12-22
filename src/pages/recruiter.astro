@@ -1,0 +1,46 @@
+---
+import Layout from '../Layout.astro'
+import p from '../profile.json'
+import education from '../education.json'
+import work from '../professional.json'
+import {getCollection} from 'astro:content'
+const projects=(await getCollection('projects',e=>!e.data.draft&&e.data.featured)).sort((a,b)=>a.data.order-b.data.order)
+const credentials=await getCollection('certifications',e=>!e.data.draft)
+---
+<Layout title="Recruiter overview">
+<section class="brief">
+<small>{p.role} · {p.location}</small>
+<h1>{p.name}<span>.</span></h1>
+<p class="lead">I work on government billing, invoicing and administration systems at NIC. My work spans Angular interfaces, .NET APIs and PostgreSQL, from generating a single bill to redesigning how teams manage users and modules.</p>
+<div class="links"><a class="cta" href="/resume.pdf" download="Subhrajit-Karmakar.pdf">Download résumé ↓</a><a href={'mailto:'+p.email}>Email me ↗</a><a href={p.linkedin}>LinkedIn ↗</a></div>
+<div class="summary-grid">
+<div>
+<h2>Experience at NIC</h2>
+{p.experience.map(role=><article>
+<small>{role.dates} – {role.end}</small>
+<h3><a href={'/experience#level-'+role.level}>{role.role.split(' · ')[0]} →</a></h3>
+<p>{role.description}</p>
+<p>{role.level===2?'I led four engineers through a redesign of two administration modules. We improved response times by about 18% and increased concurrent user capacity by about 27%.':'I refactored database queries and tuned the PDF libraries, improving billing document rendering performance by 78%.'}</p>
+<div class="links">{work.filter(x=>x.level===role.level).map(x=><a href={'/projects/work/'+x.id}>{x.name} →</a>)}</div>
+</article>)}
+</div>
+<div>
+<h2>Selected work</h2>
+{projects.map(({id,data})=><article><h3><a href={'/projects/'+id}>{data.title} →</a></h3><p>{data.summary}</p></article>)}
+<h2>Education</h2>
+{education.slice(0,2).map(item=><p><strong>{item.title}</strong><br/>{item.school} · {item.year}</p>)}
+<div class="links"><a href="/certifications">{credentials.length} credentials →</a><a href="/uses">Technical skills →</a></div>
+</div>
+</div>
+</section></Layout>
+<style>
+.brief h1{font-size:clamp(40px,6vw,92px)}
+.brief .lead{max-width:72ch}
+.summary-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(28px,6vw,100px);margin:50px 0}
+.summary-grid h2{font-size:clamp(26px,3vw,36px);margin-bottom:20px}
+.summary-grid h3{font-size:22px;margin-top:6px}
+.summary-grid article{padding:20px 0;border-top:1px solid var(--line)}
+.summary-grid p{margin:10px 0 16px}
+.summary-grid .links{gap:12px 18px}
+@media(max-width:820px){.summary-grid{grid-template-columns:1fr}}
+</style>

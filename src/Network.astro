@@ -9,6 +9,12 @@ import './network.css'
   <button data-dest="server" aria-pressed="false">Local server</button>
   <button data-dest="dns" aria-pressed="false">DNS lookup</button>
  </div>
+ <div class="scenarios" aria-label="Network scenarios" role="group">
+  <button data-trip="phone server">Open local photos</button>
+  <button data-trip="visitor-laptop internet">Guest browsing</button>
+  <button data-trip="bulb dns">Smart bulb DNS</button>
+  <button data-trip="tv internet">Stream on TV</button>
+ </div>
  <div class="net-map">
   <svg class="wires" aria-hidden="true"></svg>
   {nodes.map(node=><button type="button" class="station" data-device={node.id} data-parent={node.parent} style={node.row?'grid-row:'+node.row:undefined} data-client={node.row?'yes':undefined} data-detail={node.detail} aria-pressed={node.id==='tv'?'true':'false'} aria-controls="net-detail">

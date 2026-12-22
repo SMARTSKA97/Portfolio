@@ -1,4 +1,5 @@
 ---
+import Walkthrough from './Walkthrough.astro'
 const {id}=Astro.props
 const flows:Record<string,string[][]>={
 
@@ -7,6 +8,10 @@ const flows:Record<string,string[][]>={
  homelab:[['Cloudflare','Selected incoming requests'],['Tunnel','Outbound connection via cloudflared'],['Docker Compose','Runs the application containers.']]
 }
 ---
+{id==='financial-planner'&&<Walkthrough title="Opening a budget" routes={[
+ {label:'Cache hit',steps:['Open budget','.NET API','Redis','Return budget'],note:'When the budget is already cached, the API returns it without another database read.'},
+ {label:'Cache miss',steps:['Open budget','.NET API','Redis miss','PostgreSQL','Fill cache'],note:'The API reads the budget from PostgreSQL and stores it in Redis for the next request. This approach cut repeated database reads by about 40%.'}
+]}/>}
 {flows[id]&&<div class="flow">{flows[id].map(([name,detail])=><details class="note"><summary>{name}</summary><p>{detail}</p></details>)}</div>}
 {id==='homelab'&&<a href="/homelab">Explore services →</a>}
 {['financial-planner','healthos','cyclinganalyser','chronora','mdviewer','cubetrainer'].includes(id)&&<div class="demo" data-demo={id}><small>Interactive example · Sample data</small>

@@ -12,7 +12,31 @@
       "Beneficiary management",
       "PDF generation"
     ],
-    "level": 1
+    "level": 1,
+    "headline": "Following a bill through the system",
+    "context": "A printable bill depends on the beneficiary details and the workflow checks that precede it. I worked across those steps, including the final PDF output.",
+    "routes": [
+      {
+        "label": "Prepare a bill",
+        "steps": [
+          "Beneficiary",
+          "Bill details",
+          "Workflow checks",
+          "PDF output"
+        ],
+        "note": "The beneficiary record connects the payment to its recipient. I worked on managing those records and validating the bill as it moved through the workflow."
+      },
+      {
+        "label": "Render a PDF",
+        "steps": [
+          "Database query",
+          "Billing records",
+          "PDF layout",
+          "Document"
+        ],
+        "note": "Across my billing work, I refactored the queries that supplied records and tuned jsPDF and PDFsharp. Together these changes improved PDF rendering performance by 78%."
+      }
+    ]
   },
   {
     "id": "wbjit",
@@ -28,7 +52,29 @@
       "QR validation",
       "CDAC e-Sign"
     ],
-    "level": 1
+    "level": 1,
+    "headline": "Making a multi-step form easier to follow",
+    "context": "I used an Angular stepper to show where someone was in the billing process. Breaking the larger component into smaller child components gave each part of the screen a clearer responsibility.",
+    "routes": [
+      {
+        "label": "Billing screens",
+        "steps": [
+          "Stepper",
+          "Child components",
+          "Report and dashboard"
+        ],
+        "note": "The stepper gives users a visible sequence. Separate components let me work on an individual step without having to edit the entire screen."
+      },
+      {
+        "label": "Document checks",
+        "steps": [
+          "Generated PDF",
+          "QR validation",
+          "Verification result"
+        ],
+        "note": "I worked on QR validation for PDF documents. I also integrated CDAC e-Sign for electronic signatures."
+      }
+    ]
   },
   {
     "id": "e-invoice",
@@ -46,7 +92,30 @@
       "R2",
       "PDF generation"
     ],
-    "level": 2
+    "level": 2,
+    "headline": "From an invoice to a signed document",
+    "context": "I worked on regular invoices and Master Roll invoices. My contributions covered the invoice screens, administrative controls, electronic signatures and backend document generation.",
+    "routes": [
+      {
+        "label": "Document flow",
+        "steps": [
+          "Invoice details",
+          "Server PDF",
+          "Electronic signing",
+          "Document vault"
+        ],
+        "note": "I implemented upload and retrieval for the document vault using MinIO and R2. The backend generated the PDFs used in the workflow."
+      },
+      {
+        "label": "Database changes",
+        "steps": [
+          "SQL change",
+          "Flyway migration",
+          "Database schema"
+        ],
+        "note": "Versioned migration files let me follow schema changes in the order they apply across deployments."
+      }
+    ]
   },
   {
     "id": "user-management",
@@ -61,7 +130,29 @@
       "API documentation",
       "Workflow validation"
     ],
-    "level": 2
+    "level": 2,
+    "headline": "Leading the user administration rebuild",
+    "context": "I led the four-person team that rebuilt User Management and Module Management. For user administration, my work connected the screens built from a shared template to documented APIs and workflow checks.",
+    "routes": [
+      {
+        "label": "Interface",
+        "steps": [
+          "UI template",
+          "User screens",
+          "API contract"
+        ],
+        "note": "I adapted the template to the user screens and documented the APIs the frontend needed."
+      },
+      {
+        "label": "Data access",
+        "steps": [
+          "Workflow checks",
+          "API",
+          "Restructured database"
+        ],
+        "note": "We revised how the modules retrieve data as part of the database restructuring. The performance figures below cover the combined redesign."
+      }
+    ]
   },
   {
     "id": "module-management",
@@ -76,6 +167,28 @@
       "API documentation",
       "Workflow validation"
     ],
-    "level": 2
+    "level": 2,
+    "headline": "Making module changes traceable",
+    "context": "Module Management shared a redesign with User Management. I led the same four-person team and worked on the module administration screens, workflow checks and API documentation.",
+    "routes": [
+      {
+        "label": "Module workflow",
+        "steps": [
+          "Module screen",
+          "Workflow validation",
+          "API operation"
+        ],
+        "note": "The shared template provided the visual structure. I adapted it to the module workflow and implemented the checks for that workflow."
+      },
+      {
+        "label": "Team delivery",
+        "steps": [
+          "API documentation",
+          "UI integration",
+          "Data retrieval"
+        ],
+        "note": "I documented how the screens interact with the backend. Our team also changed the database structure and retrieval logic across both modules."
+      }
+    ]
   }
 ]

@@ -37,12 +37,16 @@ async function collect(){
   const newTag=tags.tagged&&campaignKey!==previous.campaignKey
   const session=!previous.last||now-previous.last>=1800000||newTag
   if(!session)source=previous.source||tags.source
-  const headers={'X-Portfolio':'view','X-Page':location.pathname.replace(/\/$/,'')||'/',
+  const path=location.pathname.replace(/\/$/,'')||'/'
+  const prior=session?0:(previous.stage||0)
+  const stage=path.startsWith('/projects/')&&prior===0?1:
+   path==='/resume'&&prior===1?2:path==='/contact'&&prior===2?3:prior
+  const headers={'X-Stage':String(stage>prior?stage:0),'X-Portfolio':'view','X-Page':location.pathname.replace(/\/$/,'')||'/',
    'X-First':first?'1':'0','X-Session':session?'1':'0',
    'X-Source':source,'X-Medium':tags.medium,'X-Campaign':tags.campaign,'X-Referrer':tags.host,'X-Width':String(screen.width)}
   const response=await fetch('/api/visitors',{method:'POST',headers,credentials:'omit',referrerPolicy:'origin',keepalive:true})
   if(response.ok){
-   if(localStorage.analytics!=='no')localStorage.setItem(key,JSON.stringify({day,last:now,source,campaignKey:session?campaignKey:previous.campaignKey}))
+   if(localStorage.analytics!=='no')localStorage.setItem(key,JSON.stringify({day,last:now,source,stage,campaignKey:session?campaignKey:previous.campaignKey}))
    cleanLink()
    document.dispatchEvent(new Event('traffic-recorded'))
   }

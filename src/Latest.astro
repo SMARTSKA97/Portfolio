@@ -1,0 +1,15 @@
+---
+import feeds from './writing.json'
+const {limit=3}=Astro.props
+---
+<div class="published">
+{feeds.map(feed=><div><small>{feed.name}</small>{feed.items.slice(0,limit).map(item=>
+<a href={item.url}><time datetime={item.date}>{item.date}</time><strong>{item.title} ↗</strong></a>)}</div>)}
+</div>
+<style>
+.published{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px;margin:24px 0 48px}
+.published div{border:1px solid var(--line);border-radius:16px;padding:22px;text-align:left}
+.published a{display:grid;gap:4px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;text-decoration:none}
+.published small{color:var(--accent)}
+.published time{font:12px monospace;color:var(--muted)}
+</style>

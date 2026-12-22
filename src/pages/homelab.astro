@@ -1,6 +1,6 @@
 ---
 import Network from '../Network.astro'
-import ProgressNote from '../ProgressNote.astro'
+import ServiceCatalogue from '../ServiceCatalogue.astro'
 import Layout from '../Layout.astro'
 import lab from '../lab.json'
 ---
@@ -10,7 +10,7 @@ import lab from '../lab.json'
 {lab.paths.map(([,steps,note],i)=><div class="route" data-hops={steps.length} style={"--cycle:"+(steps.length*2.3+1)+"s"} hidden={i!==0}>{i!==2&&<ol>{(steps as string[]).map((step,j)=><li style={'--hop:'+j}><small>0{j+1}</small>{step}</li>)}</ol>}<p>{note}</p>{i===2&&<Network/>}</div>)}
 <small>Illustrative paths · No live network data</small></div>
 <h2>Inside the network</h2><div class="panels">{lab.layers.map(([label,name,note])=><div><small>{label}</small><h3>{name}</h3><p>{note}</p></div>)}</div>
-<h2>Selected services</h2><ProgressNote area="homelab"/><div class="services">{lab.services.map(([area,name,desc])=><details><summary><strong>{area} · {name}</strong></summary><p>{desc}</p></details>)}</div>
+<ServiceCatalogue/>
 <h2>Keeping it reproducible</h2><p>I keep Docker Compose configurations and service-specific setup notes together in a Git repository. When a change causes problems, I can compare revisions across services.</p><a href="/projects/homelab">View infrastructure project →</a></section></Layout>
 <script>
 const motion=document.querySelector<HTMLButtonElement>('#motion')!

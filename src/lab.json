@@ -63,24 +63,76 @@
   ],
   "services": [
     [
-      "Photos",
+      "Media",
       "Immich",
-      "My photo library is available through either remote access route above."
+      "images",
+      "I keep my photo library here. A local device can use the LAN, while a remote device can use Cloudflare Tunnel or Tailscale."
     ],
     [
       "Documents",
-      "Paperless and StirlingPDF",
-      "I organise scanned documents and work with PDF files."
+      "Paperless-ngx",
+      "files",
+      "I use it to organise and retrieve scanned documents."
+    ],
+    [
+      "Documents",
+      "Stirling-PDF",
+      "file-text",
+      "I use this collection of PDF tools to work on documents inside the homelab."
     ],
     [
       "Development",
       "Forgejo",
-      "Self-hosted Git repositories keep development work available on my own infrastructure."
+      "git-branch",
+      "I host Git repositories for internal development work and configuration history."
     ],
     [
-      "Monitoring",
+      "Infrastructure",
+      "Portainer",
+      "container",
+      "One interface for deploying and inspecting the Docker workloads on my Ubuntu server."
+    ],
+    [
+      "Infrastructure",
+      "Nginx Proxy Manager",
+      "route",
+      "Routes incoming requests to the appropriate application on the internal network."
+    ],
+    [
+      "Infrastructure",
+      "Homepage",
+      "panels-top-left",
+      "A dashboard that brings links to self-hosted services together."
+    ],
+    [
+      "Infrastructure",
       "Uptime Kuma",
-      "I check whether applications respond, even when their containers are running."
+      "activity",
+      "A container can be running while its service is unavailable. I check whether the application responds."
+    ],
+    [
+      "Infrastructure",
+      "Watchtower",
+      "refresh-cw",
+      "Checks container images for updates."
+    ],
+    [
+      "Data",
+      "PostgreSQL",
+      "database",
+      "Relational storage for application records in the shared data stack."
+    ],
+    [
+      "Data",
+      "Redis",
+      "layers",
+      "A shared in-memory service for data that applications need to retrieve quickly."
+    ],
+    [
+      "Data",
+      "RabbitMQ",
+      "messages-square",
+      "Message queues separate the applications producing work from the processes that consume it."
     ]
   ]
 }

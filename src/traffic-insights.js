@@ -7,6 +7,7 @@ function csv(data){
  const groups=['Channel','Device','Source','Browser','System','Width','Country','Medium','Campaign','Referring domain','Landing page','Certificate','Link','Click by source','Visible seconds per page by source']
  const values=[data.channels,data.devices,...data.audience,data.insights.certificates,data.insights.clicks,data.insights.sourceClicks,data.insights.sourceTime]
  values.forEach((items,i)=>items.forEach(([label,n])=>rows.push([groups[i],label,'','','',n])))
+ for(const [label,n] of Object.entries(data.insights.journey))rows.push(['Session funnel',label,'','','',n])
  rows.push(['Engagement','Average visible seconds','','','',data.insights.seconds])
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"'
  const blob=new Blob([rows.map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
@@ -86,6 +87,17 @@ export function renderInsights(data,{find,ranks,element,action,number,custom,hou
   b.style.gridRow=String(weekday+1)
   b.style.setProperty('--level',(n?20+80*Math.sqrt(n/high):0)+'%')
   week.append(b)
+ }
+ const journey=find('#journey-steps')
+ journey.replaceChildren()
+ const counts=insights.journey
+ for(const [key,label] of Object.entries({start:'Sessions started',project:'Project opened',resume:'Résumé viewed',contact:'Contact viewed'})){
+  const n=counts[key]||0
+  const percent=counts.start?Math.round(100*n/counts.start):null
+  const row=element('div',label)
+  row.style.setProperty('--ratio',Math.min(100,percent||0)+'%')
+  row.append(element('b',number(n)+(percent===null?'':' · '+percent+'%')))
+  journey.append(row)
  }
  const projects=paths.filter(p=>p.path.startsWith('/projects/')).map(p=>[p.title,p.views])
  ranks(find('#project-ranks'),projects,false,'views')

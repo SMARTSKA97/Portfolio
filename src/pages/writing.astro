@@ -1,4 +1,5 @@
 ---
+import Latest from '../Latest.astro'
 import Layout from '../Layout.astro'
 import Publishing from '../Publishing.astro'
 import p from '../profile.json'
@@ -7,6 +8,7 @@ import p from '../profile.json'
 <section class="writing">
 <small>{p.name} / {p.location}</small>
 <h1>Writing<span>.</span></h1>
+<h2>Latest articles</h2><Latest/>
 <div class="publications">
 <div><h2>Ultra Yatra</h2>
 <p>Ultra Yatra is my rolling logbook of rides, training, nutrition and gear. I write about failures and comebacks so others can go longer, safer and smarter.</p>

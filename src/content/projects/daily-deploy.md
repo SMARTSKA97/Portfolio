@@ -1,5 +1,7 @@
 ---
 title: Daily Deploy
+screenshot: /projects/daily-deploy.webp
+screenshotAlt: Daily Deploy homepage with the engineering activity map.
 summary: An engineering publication with an editorial studio for drafting, reviewing and publishing technical stories.
 highlight: ["Publishing changes", "An article can change or disappear after its first publication.", "The sync tests cover incremental updates, mirrored media and removing unpublished posts."]
 category: Developer tools

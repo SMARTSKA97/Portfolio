@@ -72,6 +72,11 @@
   <button id="more-pages">Show more</button>
   </div>
   <div id="audience" role="tabpanel" aria-labelledby="audience-tab" hidden>
+  <div class="journey">
+   <small>Session funnel</small><h3>From a project to contact</h3>
+   <div id="journey-steps"></div>
+   <p>Each step counts once per session, in order. A contact page view doesn’t confirm a message was sent. Steps are grouped by the time they happened.</p>
+  </div>
   <div class="geo">
    <div><h3>Sessions by country</h3><output id="place"></output>
     <svg id="world" viewBox="0 0 1080 430" aria-label="World map of sessions" role="img"></svg>
@@ -182,4 +187,8 @@ output{font:13px monospace;color:var(--ink)}
 @media(max-width:680px){.geo,.highlights{grid-template-columns:1fr}.insight-grid{grid-template-columns:1fr 1fr}.insight-grid article:last-child{grid-column:1/-1}.delta{font-size:10px}}
 #lifetime{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;width:100%;padding:14px 0;margin-bottom:8px;border-block:1px solid var(--line);color:var(--muted);font-size:13px}
 #lifetime b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+#traffic .journey{border:1px solid var(--line);border-radius:16px;margin:22px 0;padding:18px}
+#traffic .journey h3{margin:10px 0 16px}
+#traffic .journey p{font-size:13px;margin:14px 0 0}
+#journey-steps :global(div){display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;margin:6px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent) var(--ratio),transparent 0)}
 </style>

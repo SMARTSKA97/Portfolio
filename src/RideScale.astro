@@ -1,0 +1,33 @@
+---
+import snapshot from './activities.json'
+const ride=snapshot.activities.Ride[0]
+const numeric=(index:number)=>Number(String(ride?.[index]).replaceAll(',',''))
+const measures=[
+ ['Distance',numeric(1),40075,'km','trips around the equator','40,075 km per lap'],
+ ['Climbing',numeric(3),8848.86,'m','Everest heights','8,848.86 m per ascent'],
+ ['Moving time',parseFloat(String(ride?.[2]).replaceAll(',',''))+Number(String(ride?.[2]).match(/(\d+)m/)?.[1]||0)/60,24,'h','days on the bike','24 hours per day']
+] as const
+---
+{ride&&<section class="scale">
+<small>Lifetime cycling · {snapshot.asOf}</small>
+<h2>The miles in perspective</h2>
+<div class="comparisons">{measures.map(([label,value,unit,suffix,desc,formula])=>{
+ const ratio=value/unit
+ return <details>
+ <summary><div><small>{label}</small><strong>{ratio.toFixed(ratio<10?2:1)}</strong>{desc}</div></summary>
+ <div class="gauge" aria-hidden="true"><i style={'width:'+((ratio%1)*100)+'%'}></i></div>
+ <p>{value.toLocaleString('en-US')} {suffix} ÷ {formula}. The bar shows progress through the current {label==='Distance'?'lap':label==='Climbing'?'ascent':'day'}.</p>
+ </details>
+})}</div>
+</section>}
+<style>
+.scale{margin:36px 0}
+.scale h2{margin:8px 0 22px}
+.comparisons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;align-items:start}
+.comparisons details{border:1px solid var(--line);border-radius:16px;padding:20px}
+.comparisons summary{display:flex;justify-content:space-between;align-items:center;padding:0;text-align:left}
+.comparisons strong{display:block;font-size:clamp(36px,4vw,64px);letter-spacing:-.06em;line-height:1.25;color:var(--accent)}
+.gauge{background:var(--line);height:4px;margin-top:20px}
+.gauge i{display:block;background:var(--accent);height:100%}
+.comparisons p{font-size:14px;margin:16px 0 0}
+</style>

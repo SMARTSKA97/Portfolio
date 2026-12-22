@@ -1,0 +1,21 @@
+---
+import Layout from '../Layout.astro'
+import Walkthrough from '../Walkthrough.astro'
+const routes=[
+ {label:'Publish a project',steps:['Markdown','Astro build','Cloudflare','Project page'],note:'I write a project once. Astro reads its title, summary and tools to generate the gallery, project page and search entries. The build checks internal links and public metadata before deployment.'},
+ {label:'Refresh training',steps:['Intervals.icu','GitHub Actions','Weekly JSON','Astro charts'],note:'A scheduled job rolls 84 complete days into twelve weeks. Only the aggregate file goes into the site. I keep the last successful version if the import fails.'},
+ {label:'Count a visit',steps:['Browser','Worker','D1 counters','Visitor dashboard'],note:'The browser sends a public page label and counting flags. A Worker updates the hourly and lifetime totals together. The dashboard checks for changes every 15 seconds while visible.'}
+]
+---
+<Layout title="Behind the portfolio" description="How I publish project notes, automate training reports and count visits with Astro, Cloudflare and D1.">
+<section class="record">
+<small>Colophon · ska97</small>
+<h1>Behind the portfolio<span>.</span></h1>
+<p class="lead">Updating a case study, importing a ride and counting a visit happen on different schedules. I gave each one its own path through the site.</p>
+<Walkthrough title="Follow an update" routes={routes}/>
+<h2>What runs when you visit?</h2>
+<p>Astro builds the pages ahead of time. Search and project filters run in your browser. I use SVG for the network diagrams and training charts so they can scale with the screen and respond to theme changes.</p>
+<h2>What happens when something breaks?</h2>
+<p>The portfolio stays readable if a traffic report is unavailable. The charts use the last published training snapshot, and a failed build leaves the previous deployment in place.</p>
+<div class="links"><a href="/beyond-code#athlete">Training pipeline →</a><a href="/privacy">Visitor privacy →</a><a href="/changelog">Release notes →</a><a href="https://github.com/SMARTSKA97/portfolio">Source on GitHub ↗</a></div>
+</section></Layout>

@@ -39,3 +39,11 @@ Growth compares calendar days in IST with the preceding equal-length period. Tod
 Share `https://ska97homelab.uk/?utm_source=linkedin&utm_medium=social&utm_campaign=portfolio_launch` to attribute the launch post. A different tagged campaign begins a session, including for returning visitors. Repeat loads within the session retain the same source. The daily visitor count remains independent. A tagged link indicates which link was used, even when forwarded elsewhere. PDF metrics count link clicks, not completed downloads.
 
 Edit src/attribution.js before sharing new campaign names. Only approved labels and referrer domains are reported. Unknown campaign values are grouped as other. The browser stores the session source and normalized campaign key locally with its visit timestamps. Declining disables collection. Campaign data starts at deployment and does not backfill historical traffic.
+
+## Scheduled reports and backups
+
+Weekly portfolio traffic publishes the preceding seven complete Kolkata days to the GitHub Actions run summary each Monday at 09:05 IST. The workflow only queries the public aggregate API. It does not send a message.
+
+Encrypted traffic backup is disabled by default. To enable, set GitHub Actions variable CLOUDFLARE_ACCOUNT_ID for the account hosting TRAFFIC, secret D1_BACKUP_TOKEN scoped to that account with the minimum D1 export permissions, and secret TRAFFIC_BACKUP_KEY to a unique high-entropy single-line passphrase. Keep a separate offline copy of this key. Set variable TRAFFIC_BACKUPS to enabled and run the workflow manually on main first. Check the uploaded .gpg archive before relying on the schedule. The encrypted artifact is visible to repository readers for up to 30 days. No SQL dump is committed. Leave disabled if this is not appropriate. Weekly exports run Monday at 03:13 IST and may temporarily interrupt D1 requests.
+
+To check a download, use gpg --output traffic.sql --decrypt traffic.sql.gpg in a private directory outside the repository. Restore into an isolated empty database for verification. Compare the lifetime counters with the hourly sum before considering a production restore. Never overwrite the live database with an older export as part of normal setup. D1 Time Travel is separate from this optional workflow.

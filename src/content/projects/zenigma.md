@@ -1,5 +1,7 @@
 ---
 title: Zenigma
+screenshot: /projects/zenigma.webp
+screenshotAlt: Zenigma guest dashboard with daily challenges and quests.
 summary: A collection of daily logic and word puzzles with offline practice, streaks and leaderboards.
 highlight: ["Fair guesses", "An invalid word leaves the player’s remaining guesses untouched.", "API tests check that hard mode is enforced on the server and the answer stays hidden until the game ends."]
 category: Games

@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../Layout.astro'
+import Walkthrough from '../../../Walkthrough.astro'
 import work from '../../../professional.json'
 export function getStaticPaths(){
  return work.map((entry,i)=>({params:{id:entry.id},props:{entry,next:work[(i+1)%work.length]}}))
@@ -13,11 +14,11 @@ const {entry,next}=Astro.props
 <small>NIC · Kolkata · Software Engineer Level {entry.level}</small>
 <p class="lead">{entry.focus}</p>
 <div class="tags">{entry.skills.map(skill=><b>{skill}</b>)}</div>
+<article><h2>{entry.headline}</h2><p>{entry.context}</p></article>
+<Walkthrough title="Illustrated workflow" routes={entry.routes}/>
 <article>
 <h2>My contributions</h2>
 <ul>{entry.work.map(item=><li>{item}</li>)}</ul>
-{entry.id==='e-invoice'&&<><h2>Keeping database changes in order</h2>
-<p>I used Flyway to manage schema changes. Each SQL migration has a version, so I can review the changes in the repository and follow the order in which they apply across deployments.</p></>}
 {entry.id.endsWith('-management')&&<><h2>Results across both modules</h2><p>Across User Management and Module Management, our redesign included database restructuring. Response times improved by about 18% and concurrent user capacity increased by about 27%.</p></>}
 </article>
 <div class="links ends"><a href={'/experience#level-'+entry.level}>View role</a><a href={'/projects/work/'+next.id}>Next · {next.name} →</a></div>

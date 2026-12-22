@@ -26,6 +26,7 @@ function draw(){
   button.disabled=!allowed.has(button.dataset.dest)
   button.setAttribute('aria-pressed',String(destination===button.dataset.dest))
  }
+ for(const btn of document.querySelectorAll('[data-trip]'))btn.setAttribute('aria-pressed',String(btn.dataset.trip===selected+' '+destination))
  const end=ancestors(destination)
  const junction=start.find(id=>end.includes(id))
  const route=start.slice(0,start.indexOf(junction)+1).concat(end.slice(0,end.indexOf(junction)).reverse())
@@ -78,8 +79,17 @@ function draw(){
   server:'The device reaches my Ubuntu server over the LAN. This local request stays inside the home network.',
   dns:'AdGuard checks the domain. A cached answer can return locally. On a cache miss AdGuard may query an upstream resolver. Select Internet to trace the separate request for content.'
  }
- detail.querySelector('p').textContent=active.dataset.detail || (guest?'Guest devices have internet access only in this example. ':'' )+tips[destination]
+ detail.querySelector('p').textContent=active.dataset.client?(guest?'Guest devices have internet access only in this example. ':'' )+tips[destination]:active.dataset.detail
 }
 for(const button of choices)button.onclick=()=>{destination=button.dataset.dest;draw()}
 for(const [id,button] of nodes)button.onclick=()=>{selected=id;draw()}
 new ResizeObserver(draw).observe(map)
+
+for(const button of document.querySelectorAll('[data-trip]')){
+ button.onclick=()=>{
+  const [device,target]=button.dataset.trip.split(' ')
+  selected=device
+  destination=target
+  draw()
+ }
+}

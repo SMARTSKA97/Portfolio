@@ -7,6 +7,10 @@ const sections=new Map([['/','Home'],['/about','About'],['/projects','Projects']
   sections.set('/projects/'+slug,slug.split('/').pop().replaceAll('-',' '))
  }
  sections.set('/changelog','Changelog')
+ sections.set('/privacy','Privacy')
+ sections.set('/recruiter','Recruiter overview')
+ sections.set('/colophon','Behind the portfolio')
+ sections.set('/now','Now')
 function period(days,since){
  const now=new Date(Date.now()+330*60000) // Reporting day starts at midnight in Kolkata
  const endDate=now.toISOString().slice(0,10)
@@ -80,6 +84,11 @@ async function record(request,db,url){
  (SELECT COALESCE(SUM(browsers),0) FROM traffic WHERE kind='page')
  WHERE NOT EXISTS (SELECT 1 FROM traffic WHERE kind='lifetime' AND hour='all' AND label='site')`)
  const writes=[seed,increment.bind('all','lifetime','site',session,first),increment.bind(hour,'page',path,session,first)]
+ if(session)writes.push(increment.bind(hour,'journey','start',1,0))
+ const stage=request.headers.get('x-stage')
+ const step=stage==='1'&&path.startsWith('/projects/')?'project':
+  stage==='2'&&path==='/resume'?'resume':stage==='3'&&path==='/contact'?'contact':null
+ if(step)writes.push(increment.bind(hour,'journey',step,1,0))
  if(session)dimensions(request,ua).forEach((value,i)=>writes.push(increment.bind(hour,fields[i],value,1,0)))
  await db.batch(writes)
  return ok()
@@ -148,7 +157,7 @@ async function report(db,url){
  const time=results.find(r=>r.kind==='engagement')
  const countries=results.filter(r=>r.kind==='country'&&r.n>=5&&r.label!=='Other').map(r=>[r.label,r.n])
  const sourceTime=results.filter(r=>r.kind==='sourceTime'&&r.samples).map(r=>[r.label,Math.round(r.n/r.samples)])
- const insights={sourceTime,sourceClicks:grouped('sourceClick'),previous:[previous.visitors,previous.sessions,previous.views],before,
+ const insights={journey:Object.fromEntries(grouped('journey')),sourceTime,sourceClicks:grouped('sourceClick'),previous:[previous.visitors,previous.sessions,previous.views],before,
   clicks:grouped('click'),certificates:grouped('certificate'),countries,
   seconds:time?.samples?Math.round(time.n/time.samples):null}
  return {insights,startDate,endDate,totals,series:[...series.values()],paths:[...paths.values()].sort((a,b)=>b.views-a.views),channels:categories[0],devices:categories[1],audience:categories.slice(2)}

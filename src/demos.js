@@ -66,6 +66,8 @@ for(const image of document.querySelectorAll('.enlarge img,article img')){
  if(!trigger.isConnected){image.replaceWith(trigger);trigger.append(image)}
  trigger.onclick=()=>{
   const dialog=document.createElement('dialog')
+  dialog.className='shot-viewer'
+  dialog.setAttribute('aria-label',image.alt||'Project preview')
   const close=document.createElement('button')
   close.textContent='Close ×'
   close.onclick=()=>dialog.close()

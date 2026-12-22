@@ -70,3 +70,11 @@ Add a changes entry with a YYYY-MM-DD date, title and items array for each updat
 Edit src/network.json to change a device label, Lucide icon, description, upstream parent or device row. Keep IDs stable and connect branches to the internet root. Example devices use personal, guest and iot as parents. Assign a distinct row starting at 7 within each group. Destination rules in src/network.js illustrate the diagram and do not configure a real firewall.
 
 Each personal project Markdown file accepts an optional highlight array of three strings. The first names a feature on the card. The next two explain the user benefit and implementation on the detail page. All three are searchable.
+
+## Catalogue and publication updates
+
+Edit src/lab.json services as [category, display name, Lucide icon name, short description]. The catalogue derives its categories and count from the list. The deployed container count is separate. Omit private domains, port numbers and addresses. Network scenario buttons in src/Network.astro reference device IDs from src/network.json.
+
+For a case study screenshot, add a public 1440 × 900 WebP under public/projects and set screenshot and screenshotAlt in the Markdown front matter. Illustrations stay in the gallery. Never publish private screenshots without permission.
+
+Run npm run writing to refresh article titles, dates and links from both RSS feeds. GitHub Actions checks at 07:47 IST daily, keeps the previous snapshot on feed failure and commits only changed links. Article URLs are rebuilt on each publication’s public domain. The homepage displays one per publication and Writing displays up to three.

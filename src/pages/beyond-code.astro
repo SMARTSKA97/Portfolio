@@ -1,6 +1,7 @@
 ---
 import {icons} from '@iconify-json/lucide'
 const sports:Record<string,string>={Ride:'bike','Endurance ride':'mountain',Run:'footprints',Swim:'waves',Walk:'person-standing'}
+import RideScale from '../RideScale.astro'
 import Athlete from '../Athlete.astro'
 import snapshot from '../activities.json'
 const {activities,asOf}=snapshot
@@ -35,6 +36,7 @@ import p from '../profile.json'
 <div class="links"><a href="https://www.strava.com/activities/17865057515">Strava activity ↗</a><a href={activityUrl}>Official activity ↗</a><a href="https://hof.everesting.com/athletes/ad543c37-00f4-4192-874b-99684d5ce487">Athlete profile ↗</a></div></dialog>
 {longest&&<div><small>Longest ride</small><h2>{longest} km</h2>{endurance&&<p>{endurance[0]} endurance rides covering {endurance[1]} km in total.</p>}</div>}
 </div>
+<RideScale/>
 <Athlete/>
 <h2>Training log</h2><p>Solo Rider SKA97 · <time id="snapshot" datetime={asOf}>Updated {asOf}</time>. Endurance rides of 200 km or more also count towards the ride totals.</p>
 <div class="switch" id="periods">{periods.map((label,i)=><button aria-pressed={i===0?'true':'false'}>{label}</button>)}</div>

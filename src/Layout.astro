@@ -26,10 +26,19 @@ const topics:Record<string,string>={
  '/beyond-code':'cycling running swimming endurance Zwift','/writing':'Ultra Yatra Daily Deploy Notion','/contact':'email LinkedIn GitHub'
 }
 const certs=await getCollection('certifications',x=>!x.data.draft)
-const pages=[['Changelog','/changelog'],['Now','/now'],['Uses','/uses'],['Home','/'],...links,['Résumé','/resume']]
+const pages=[['Recruiter overview','/recruiter'],['Behind the portfolio','/colophon'],['Privacy','/privacy'],['Changelog','/changelog'],['Now','/now'],['Uses','/uses'],['Home','/'],...links,['Résumé','/resume']]
 const entries=await getCollection('projects',x=>!x.data.draft)
 const {title,description}=Astro.props
-const summary=description||body.match(/<p[^>]*>(.*?)<\/p>/s)?.[1]?.replace(/<svg.*?<\/svg>|<[^>]+>|&nbsp;/gs,'').slice(0,160)||p.intro
+const descriptions:Record<string,string>={
+ '/certifications':'Explore my certifications in software engineering, Angular, JavaScript, SQL and cloud tools, with credential details and certificate previews.',
+ '/experience':'My engineering roles at NIC, from government billing and electronic signatures to leading a four-person team on user and module management.',
+ '/resume':'Read or download my résumé covering full-stack development at NIC, independent projects, education and technical skills.',
+ '/changelog':'Follow updates to my portfolio, from new case studies and interactive diagrams to the training and visitor dashboards.',
+ '/projects':'Explore personal and professional software projects by category, technology and contribution.',
+ '/recruiter':'Review my full-stack engineering experience at NIC, project outcomes, education and selected work. Download my résumé or contact me directly.'
+}
+const paragraph=body.match(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/i)?.[1]
+const summary=description||descriptions[Astro.url.pathname.replace(/\/$/,'')]||paragraph?.replace(/<svg.*?<\/svg>|<[^>]+>|&nbsp;/gs,' ').replace(/\s+/g,' ').trim().slice(0,160)||p.intro
 const origin=Astro.site!.origin
 const canonical=new URL(Astro.url.pathname,origin)
 
@@ -73,8 +82,8 @@ const schema={'@context':'https://schema.org','@type':project?'SoftwareSourceCod
 <main id="main" set:html={body}></main>
 <footer><div class="foot">
 <div><a class="logo" href="/">ska97<span>.</span></a><p>{p.name}<br/>{p.role} · {p.location}</p><a href={'mailto:'+p.email}>{p.email} ↗</a></div>
-<div><small>Work</small><a href="/projects">Projects</a><a href="/experience">Experience</a><a href="/certifications">Certifications</a><a href="/resume">Résumé</a></div>
-<div><small>Explore</small><a href="/about">About</a><a href="/homelab">Homelab</a><a href="/beyond-code">Beyond code</a><a href="/writing">Writing</a></div>
+<div><small>Work</small><a href="/recruiter">Recruiter overview</a><a href="/projects">Projects</a><a href="/experience">Experience</a><a href="/certifications">Certifications</a><a href="/resume">Résumé</a></div>
+<div><small>Explore</small><a href="/about">About</a><a href="/homelab">Homelab</a><a href="/beyond-code">Beyond code</a><a href="/writing">Writing</a><a href="/colophon">Behind the site</a></div>
 <div><small>Connect</small><a href="/contact">Contact</a><a href={p.linkedin} target="_blank" rel="noopener noreferrer"><Fragment set:html={icon('LinkedIn')}/> LinkedIn ↗</a><a href={p.github} target="_blank" rel="noopener noreferrer"><Fragment set:html={icon('GitHub')}/> GitHub ↗</a><a href="/feed.xml">Project RSS</a><a href="/privacy">Privacy</a></div>
 </div>
 <div class="baseline"><small>© {new Date().getFullYear()} {p.name}</small><a href="/changelog" class="maintenance">{evolving?'Actively maintained':'Changelog'}{updated && <> · Last updated <time datetime={updated}>{formatDay(updated)}</time></>}</a><Visitors/><button id="preferences">Analytics preferences</button><a href="#top">Back to top ↑</a></div>
