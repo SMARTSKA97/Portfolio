@@ -1,7 +1,7 @@
 import {getCollection} from 'astro:content'
 const escape=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 export async function GET({url}:{url:URL}){
- const root=new URL(import.meta.env.SITE_URL||url.origin).origin
+ const root=new URL(import.meta.env.SITE).origin
  const projects=await getCollection('projects',e=>!e.data.draft)
  const items=projects.map(e=>{
   const link=root+'/projects/'+e.id+'/'

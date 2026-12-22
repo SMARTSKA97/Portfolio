@@ -10,7 +10,7 @@ Use Cloudflare Workers Builds with static assets and one server endpoint. GitHub
 
 1. In Cloudflare Workers & Pages, connect the GitHub repository SMARTSKA97/portfolio to a Worker named portfolio. For an existing Worker, match name in wrangler.worker.jsonc to that Worker first.
 2. Select main as production branch, repository root, build command npm run build and deploy command npm run deploy. Use Node 24 (NODE_VERSION=24). Wrangler serves dist and handles /api/visitors. Leave preview deploys disabled if you want production only.
-3. Set SITE_URL in the build environment to the complete public HTTPS origin. It is used in the sitemap, social metadata, project RSS and canonicals. The local fallback is localhost. Rebuild after changing it.
+3. Set SITE_URL in the build environment to the complete public HTTPS origin. It is used in the sitemap, social metadata, project RSS and canonicals. The default public origin is https://ska97homelab.uk. The build rejects localhost in public metadata. Rebuild after changing it.
 4. After connecting, main pushes trigger deployment. Test the public /projects, /certifications, /beyond-code, /sitemap.xml and /api/visitors paths. A successful GET returns JSON. A 503 means the binding or database needs attention.
 
 ## First-party analytics

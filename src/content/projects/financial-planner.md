@@ -5,7 +5,7 @@ featured: true
 order: 1
 highlight: ["Month-end payments", "A payment due on 31 January can fall on 28 February and return to 31 March.", "The calculator uses the original start date for every recurrence, so shorter months don’t shift future payments."]
 category: Personal finance
-status: Public release unverified
+status: Public deployment
 role: Full-stack developer
 tags: [Angular, .NET Core, PostgreSQL, Redis, Brevo, Flyway, xUnit, Cypress]
 site: https://finplanner.ska97homelab.uk

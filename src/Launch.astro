@@ -1,0 +1,72 @@
+---
+const folds=Array.from({length:13},(_,i)=>i*50)
+---
+<dialog id="premiere" aria-label="Portfolio opening">
+ <div class="stage" aria-hidden="true">
+  {['left','right'].map(side=><div class={'wing '+side}>
+   <svg viewBox="0 0 650 1000" preserveAspectRatio="none">
+    <defs>
+     <linearGradient id={'silk-'+side}>
+      <stop stop-color="var(--shade)"/>
+      <stop offset=".28" stop-color="var(--cloth)"/>
+      <stop offset=".7" stop-color="var(--ridge)"/>
+      <stop offset="1" stop-color="var(--shade)"/>
+     </linearGradient>
+    </defs>
+    {folds.map(x=><path fill={'url(#silk-'+side+')'} d={'M'+x+' 0h52q-36 480 0 1000h-52q-36-520 0-1000Z'}/>)}
+   </svg>
+  </div>)}
+  <div class="light"></div>
+  <div class="signature">
+   <div class="mark">ska97<span>.</span></div>
+   <div class="rule"></div>
+   <div class="motto">Engineering discipline <span>×</span> Endurance grit</div>
+  </div>
+ </div>
+ <button type="button" autofocus>Skip intro <span aria-hidden="true">→</span></button>
+</dialog>
+<script is:inline>
+(()=>{
+ const intro=document.getElementById('premiere')
+ const key='ska97.launch.seen'
+ if(new URLSearchParams(location.search).get('utm_campaign')!=='portfolio_launch'||
+    matchMedia('(prefers-reduced-motion: reduce)').matches||!intro.showModal)return
+ try{if(localStorage.getItem(key))return}catch{}
+ const finish=()=>{if(intro.open)intro.close()}
+ intro.querySelector('button').onclick=finish
+ intro.addEventListener('animationend',e=>{if(e.animationName.startsWith('unveil'))finish()})
+ window.addEventListener('pagehide',finish,{once:true})
+ intro.showModal()
+ try{localStorage.setItem(key,'1')}catch{}
+ setTimeout(finish,2900)
+})()
+</script>
+<style>
+#premiere{--shade:color-mix(in srgb,var(--bg),black 36%);--cloth:color-mix(in srgb,var(--bg),var(--accent) 3%);--ridge:color-mix(in srgb,var(--bg),var(--accent) 9%);position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;border:none;border-radius:0;overflow:hidden;padding:0;outline:none}
+:global([data-theme=light]) #premiere{--shade:#d5dbce;--cloth:#f3f6ed;--ridge:#fdfff9}
+:global(html:has(#premiere[open])){overflow:hidden}
+#premiere::backdrop{background:transparent;backdrop-filter:none}
+.stage,.light,.wing,.signature{position:absolute;inset:0}
+.stage{isolation:isolate;overflow:hidden}
+.wing{width:calc(50% + 1px);background:var(--cloth);transform-origin:0 0;box-shadow:0 0 55px #0003;border-right:1px solid color-mix(in srgb,var(--accent) 65%,transparent)}
+.right{left:auto;scale:-1 1;transform-origin:center}
+.wing svg{width:100%;height:100%;display:block;max-width:none;mask-image:linear-gradient(to bottom,#000, #0004 50%,#000)}
+.light{background:radial-gradient(ellipse 52% 46% at center,var(--cloth) 8%,transparent 100%),linear-gradient(115deg,transparent 35%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 65%)}
+.signature{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(14px,2.5vh,28px);color:var(--ink)}
+.mark{font-size:clamp(80px,13vw,184px);font-weight:750;letter-spacing:-.047em;line-height:1;padding-right:.07em}
+.mark span,.motto span,#premiere button span{color:var(--accent)}
+.motto{font:500 clamp(10px,1.1vw,15px)/1.5 monospace;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:1em}
+.motto span{font-size:1.45em}
+.rule{width:min(66vw,490px);height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+#premiere button{position:absolute;inset:auto 5% max(5%,env(safe-area-inset-bottom)) auto;border:1px solid color-mix(in srgb,var(--ink) 24%,transparent);border-radius:30px;padding:12px 20px;background:var(--bg);font-size:14px;color:var(--ink);cursor:pointer}
+#premiere button:focus-visible{outline-offset:2px;outline-width:1px}
+#premiere[open] .wing{animation:unveil 1.05s 1.48s cubic-bezier(.77,0,.18,1) both}
+#premiere[open] .signature,#premiere[open] .light{animation:signature 1.68s both}
+#premiere[open] .rule{animation:draw 1s ease-out both}
+#premiere[open] .motto{animation:enter .58s .28s both}
+@keyframes unveil{0%{transform:translateX(0)}45%{transform:translateX(-29%) scaleX(.91) skewX(-2deg)}100%{transform:translateX(-110%) scaleX(.72)}}
+@keyframes signature{0%{opacity:0;transform:scale(.95)}30%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-width:400px){.motto{letter-spacing:0;gap:.55em}}
+</style>

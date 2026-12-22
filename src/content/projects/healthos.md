@@ -5,7 +5,8 @@ highlight: ["Training zones", "Review how much of a workout fell into each inten
 category: Fitness analytics
 role: Fitness analytics developer
 site: https://healthos.ska97homelab.uk
-status: Implemented workflows · Release unconfirmed
+status: Private deployment
+privateSite: true
 featured: true
 order: 2
 tags: [Angular, Training load, Zone analysis, Recovery, Workout planning]

@@ -14,7 +14,7 @@ const {Content,headings}=await render(entry)
 <Layout title={d.title} description={d.summary}><section class="case"><div class="crumbs"><a href="/">Home</a> / <a id="all-work" href="/projects">Personal projects</a> / {d.title}</div>
 <h1>{d.title}<span>.</span></h1>
 <small>{[d.category,d.role,d.status,Math.max(1,Math.ceil((entry.body||'').split(/\s+/).length/200))+' min read'].filter(Boolean).join(' · ')}</small>
-<p class="lead">{d.summary}</p><div class="links">{d.site&&<a href={d.site}>Visit site ↗</a>}{Object.entries(d.repos??{}).map(([name,url])=><a href={url}>GitHub · {name} ↗</a>)}{d.repo&&<a href={d.repo}>GitHub ↗</a>}{!d.repo&&!d.repos&&<small>{entry.id==='healthos'?'Private repository':'Source unavailable'}</small>}</div>
+<p class="lead">{d.summary}</p><div class="links">{d.site&&!d.privateSite&&<a href={d.site}>Visit site ↗</a>}{Object.entries(d.repos??{}).map(([name,url])=><a href={url}>GitHub · {name} ↗</a>)}{d.repo&&<a href={d.repo}>GitHub ↗</a>}{!d.repo&&!d.repos&&<small>{entry.id==='healthos'?'Private repository':'Source unavailable'}</small>}</div>
 <div class="tags">{d.tags.map(t=><b>{t}</b>)}</div>
 {d.image?<button class="enlarge" aria-label="Expand screenshot"><img src={d.image} alt={d.title}/></button>:<figure><Art id={entry.id}/><figcaption>Concept illustration</figcaption></figure>}
 {d.highlight&&<section class="insight">

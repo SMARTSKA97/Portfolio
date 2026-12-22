@@ -1,6 +1,6 @@
 ---
 import {evolving,sections} from './updates'
-interface Props {area:keyof typeof sections}
+interface Props {area:keyof typeof sections;inline?:boolean}
 const label=sections[Astro.props.area]
 ---
-{evolving && label && <div class="progress-note">{label}</div>}
+{evolving && label && Astro.props.inline && <div class="progress-note">{label}</div>}

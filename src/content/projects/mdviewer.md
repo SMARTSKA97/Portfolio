@@ -1,5 +1,7 @@
 ---
 title: mdviewer
+status: Private deployment
+privateSite: true
 summary: A local Markdown workspace for writing, finding and reorganising notes without maintaining separate copies.
 highlight: ["Workspace portability", "Move an entire workspace between browsers with a JSON backup.", "The backup service handles both export and import alongside the editor’s local IndexedDB storage."]
 category: Productivity

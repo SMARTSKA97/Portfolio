@@ -10,6 +10,11 @@
   "changes": [
     {
       "date": "2026-12-22",
+      "title": "Portfolio launch",
+      "items": ["The launch link opens with a short curtain reveal in your chosen theme. Skip it any time or use reduced motion.", "Private projects are labelled, and a privacy notice explains how the visitor dashboard works."]
+    },
+    {
+      "date": "2026-12-22",
       "title": "Where visits begin",
       "items": ["Explore campaign tags, referring domains, landing pages, clicks and visible time by source in Visitor analytics."]
     },
