@@ -38,7 +38,7 @@ See DEPLOY.md for Cloudflare Workers and visitor counts. See PICTURES.md for the
 
 Edit src/professional.json for the five NIC projects. Entries appear in Projects, Experience, search and the skill explorer. Use stable, unique IDs for links. Edit src/lab.json for network routes, layers and selected containers. Update src/profile.json for languages, current work and influences.
 
-src/activities.json groups each sport by all time, 2026 year to date and 2025. Each record holds count, distance (km), moving time, elevation (m), longest distance (km), milestones, indoor count, indoor distance and indoor time. Null means no recorded activities. Update the date labels on the Beyond Code page when adding a new snapshot.
+src/activities.json stores asOf and activities. Each sport has all-time, snapshot year and previous year totals. Each record holds count, distance (km), moving time, elevation (m), longest distance (km), milestones, indoor count, indoor distance and indoor time. Null means no recorded activities. The page derives date labels from asOf.
 
 A preview at public/previews/<credential-slug>.jpg takes priority over the PDF for browsing. When replacing a certificate, replace its preview too or remove the JPG to use the PDF directly. Only attach issuer documents or clearly labelled redacted copies.
 
@@ -53,6 +53,8 @@ Match the Markdown filename to the credential JSON filename. Entries supplement 
 
 ## Work and training
 
+See [SPORTS.md](SPORTS.md) for the local Intervals.icu import command and optional Strava integration.
+
 Set level to 1 or 2 in src/professional.json to associate a project with its NIC role. Update training totals and the snapshot date together.
 
 Edit resume.tex alongside the online résumé. Run npm run resume with pdfLaTeX installed and commit public/resume.pdf. Cloudflare serves the compiled file directly.
@@ -62,3 +64,9 @@ Edit resume.tex alongside the online résumé. Run npm run resume with pdfLaTeX 
 Edit src/updates.json. Clear an individual sections value to an empty string to retire its badge and popup entry. Set evolving to false to hide all progress indicators. The changelog stays available.
 
 Add a changes entry with a YYYY-MM-DD date, title and items array for each update. The footer uses the later of the newest entry and the latest Git commit affecting src, public or resume.tex, dated in Kolkata. Builds without Git history use the changelog.
+
+## Network diagram and engineering notes
+
+Edit src/network.json to change a device label, Lucide icon, description, upstream parent or device row. Keep IDs stable and connect branches to the internet root. Example devices use personal, guest and iot as parents. Assign a distinct row starting at 7 within each group. Destination rules in src/network.js illustrate the diagram and do not configure a real firewall.
+
+Each personal project Markdown file accepts an optional highlight array of three strings. The first names a feature on the card. The next two explain the user benefit and implementation on the detail page. All three are searchable.

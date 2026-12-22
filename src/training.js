@@ -12,7 +12,7 @@ function refreshDate(){
  periods[0].textContent='All time · through '+date
  periods[1].textContent=year===snapshotYear?'Year to date · '+snapshotYear:'Jan – '+date
  periods[2].textContent=String(snapshotYear-1)
- document.querySelector('#snapshot').textContent='Last supplied '+date+(today>snapshot?' · New activities are not synced':'')
+ document.querySelector('#snapshot').textContent='Updated '+date
 }
 function chart(){
  const key=Number(measure.value)

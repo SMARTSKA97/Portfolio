@@ -3,10 +3,11 @@ title: FinPlanner
 summary: Track spendable cash, card debt and recurring commitments in one place.
 featured: true
 order: 1
+highlight: ["Month-end payments", "A payment due on 31 January can fall on 28 February and return to 31 March.", "The calculator uses the original start date for every recurrence, so shorter months don’t shift future payments."]
 category: Personal finance
 status: Public release unverified
 role: Full-stack developer
-tags: [Angular, .NET Core, PostgreSQL, Redis, Brevo]
+tags: [Angular, .NET Core, PostgreSQL, Redis, Brevo, Flyway, xUnit, Cypress]
 site: https://finplanner.ska97homelab.uk
 repos:
   API: https://github.com/FinPlannerApp/api
@@ -25,6 +26,12 @@ I keep the amount owed positive for the calculation. ₹10,000 minus ₹2,000 le
 ## When a month has five Mondays
 
 A weekly expense of ₹500 can cost ₹2,000 or ₹2,500 in a month. The recurring-payment guide counts the matching weekdays between the active start and end dates. A payment that starts halfway through the month only counts from that date.
+
+## Settling a shared bill
+
+Suppose I pay ₹900 for three people sharing dinner equally. My share is ₹300 and the other two people each owe me ₹300. The full ₹900 has already left my account. Until a repayment is confirmed, I still need to plan around that cash outflow.
+
+The split calculator updates net balances when a settlement completes. Pending payments leave the balances alone. Its tests also cover a chain of debts where one person owes a second person who owes a third. Simplifying the payments can settle the group with fewer transfers.
 
 ## How the pieces fit
 

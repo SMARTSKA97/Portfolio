@@ -25,13 +25,8 @@
     ],
     [
       "Home network",
-      [
-        "ISP",
-        "Main router",
-        "Mesh Wi-Fi",
-        "Devices"
-      ],
-      "The main router connects my home to the ISP. The mesh extends wireless coverage. Explore the layers below to see how I organise the network."
+      [],
+      "Choose a device and a destination. The map illustrates internet traffic, local services and DNS lookups using example clients on personal, guest and IoT networks."
     ]
   ],
   "layers": [

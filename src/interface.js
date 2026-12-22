@@ -40,11 +40,16 @@ const options=()=>[...palette.querySelectorAll('#results a,#results button')].fi
 input.oninput=()=>{
  const q=input.value.trim().toLowerCase()
  $('#recent').hidden=!!q
- for(const a of palette.querySelectorAll('#results>a,#results>button')){
-  const text=(a.textContent+' '+(a.dataset.terms||'')).toLowerCase()
+ const items=[...palette.querySelectorAll('#results>a,#results>button')]
+ const direct=items.filter(a=>(a.textContent+' '+(a.dataset.terms||'')).toLowerCase().includes(q))
+ for(const a of items){
+  if(direct.length||q.length<4){
+   a.hidden=!direct.includes(a)
+   continue
+  }
   let at=0
-  for(const c of text)if(c===q[at])at++
-  a.hidden=!(text.includes(q)||(q.length>=4&&at===q.length&&a.textContent.length<70&&[...q].every(c=>a.textContent.toLowerCase().includes(c))))
+  for(const c of a.textContent.toLowerCase())if(c===q[at])at++
+  a.hidden=at!==q.length
  }
  for(const title of palette.querySelectorAll('#results>small')){
   let next=title.nextElementSibling

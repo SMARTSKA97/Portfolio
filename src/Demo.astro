@@ -1,6 +1,7 @@
 ---
 const {id}=Astro.props
 const flows:Record<string,string[][]>={
+
  'financial-planner':[['Angular','Budget and credit card screens'],['.NET API','Handles requests and coordinates recurring payments with a hosted worker.'],['PostgreSQL','Persistent financial records, with Redis caching repeated reads.']],
  'ultra-yatra':[['Notion','Drafts and published entries'],['Astro','Turns content into static pages at build time.'],['Cloudflare Pages','Serves the published files.']],
  homelab:[['Cloudflare','Selected incoming requests'],['Tunnel','Outbound connection via cloudflared'],['Docker Compose','Runs the application containers.']]

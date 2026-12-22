@@ -1,0 +1,65 @@
+---
+import Pipeline from "./Pipeline.astro"
+import data from './athlete.json'
+const metrics=[
+ ['distance','Distance','km'],['duration','Moving time','min'],['elevation','Elevation gain','m'],['sessions','Activities',''],
+ ['sleep','Sleep','h'],['resting','Resting heart rate','bpm'],['hrv','HRV','ms'],['sdnn','HRV · SDNN','ms'],
+ ['fitness','Fitness','CTL'],['fatigue','Fatigue','ATL'],['form','Form',''],['load','Training load',''],
+ ['active','Active days','days'],['steps','Daily steps','steps']
+]
+const date=new Date(data.end+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+import {icons} from '@iconify-json/lucide'
+import './athlete.css'
+const groups=[['Training','route'],['Recovery','heart-pulse'],['Load','activity'],['Consistency','calendar-days']]
+---
+<section id="athlete" data-weeks={JSON.stringify(data.weeks)} aria-labelledby="athlete-title">
+ <div class="ath-head">
+  <div><small>Intervals.icu · Through {date}</small><h2 id="athlete-title">Athlete dashboard<span>.</span></h2></div>
+  <div class="periods" role="group" aria-label="Dashboard range">{[4,8,12].map(n=><button type="button" data-range={n} aria-pressed={n===12?'true':'false'}>{n} weeks</button>)}</div>
+ </div>
+ <div class="ath-board">
+  <div class="categories" role="group" aria-label="Metric category">
+   {groups.map(([name,icon],i)=><button data-group={i} aria-pressed={i===0?'true':'false'}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.icons[icon].body}/>{name}</button>)}
+  </div>
+  <div class="ath-body">
+   <div class="ath-main">
+    <div class="ath-head">
+     <div><small id="metric-name">Distance</small><div id="metric-value"></div></div>
+     <div class="week-readout" aria-live="polite"><small id="week-date"></small><strong id="week-value"></strong><div id="week-change"></div></div>
+    </div>
+    <div class="plot-tools">
+     <button id="best-week" title="Inspect the highest weekly value"></button>
+     <div role="group" aria-label="Chart style">
+      <button data-view="ridge" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.icons['mountain'].body}/>Trend</button>
+      <button data-view="bars" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Bars</button>
+     </div>
+    </div>
+    <div class="ath-chart">
+     <div id="ath-axis" aria-hidden="true"></div>
+     <div class="ath-field"><svg id="ath-line" aria-hidden="true"></svg><div id="trend-plot" role="group" aria-label="Inspect weekly values"></div></div>
+    </div>
+    <div class="ath-caption"><div id="ath-dates"></div><div id="ath-mean"></div></div>
+   </div>
+   <div class="ath-metrics" role="group" aria-label="Choose a metric">
+    {metrics.map(([key,label,unit],i)=><button data-metric={key} data-unit={unit} data-category={Math.floor(i/4)} hidden={i>=4} aria-pressed={i===0?'true':'false'}>
+     <div><div class="metric-label">{label}</div><strong></strong></div>
+     <svg aria-hidden="true" viewBox="0 0 96 36"></svg>
+    </button>)}
+   </div>
+  </div>
+  <div class="ath-consistency">
+   <div id="ath-ring"></div>
+   <div><strong id="ath-days"></strong><div class="metric-label">Active days</div></div>
+   <div id="ath-blocks" role="group" aria-label="Inspect active days by week"></div>
+   <div class="ath-legend">Each column shows<br/>active days per week</div>
+  </div>
+ </div>
+ <details class="ath-info"><summary>About these numbers{data.restricted>0?' · '+data.restricted+' restricted records excluded over 12 weeks':''}</summary>
+ <p>Each point covers seven complete days. Select a week to compare it with the week before. Each filled square counts one active day. The squares show counts, not specific weekdays.</p>
+ <p>Totals cover the selected period. Averages weight each available week equally. Weeks with fewer than three readings are excluded from recovery averages. Missing data appears as a gap.</p>
+ <p>Fitness and fatigue show average CTL and ATL. Form is their difference. Training load sums daily load for complete weeks. Distance and elevation include recorded values only. The lifetime log below uses a separate snapshot.</p>
+ </details>
+ <noscript>Enable JavaScript to explore weekly trends. The training log below includes lifetime totals.</noscript>
+</section>
+<Pipeline/>
+<script src="./athlete.js"></script>

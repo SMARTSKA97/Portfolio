@@ -17,6 +17,10 @@ const {Content,headings}=await render(entry)
 <p class="lead">{d.summary}</p><div class="links">{d.site&&<a href={d.site}>Visit site ↗</a>}{Object.entries(d.repos??{}).map(([name,url])=><a href={url}>GitHub · {name} ↗</a>)}{d.repo&&<a href={d.repo}>GitHub ↗</a>}{!d.repo&&!d.repos&&<small>{entry.id==='healthos'?'Private repository':'Source unavailable'}</small>}</div>
 <div class="tags">{d.tags.map(t=><b>{t}</b>)}</div>
 {d.image?<button class="enlarge" aria-label="Expand screenshot"><img src={d.image} alt={d.title}/></button>:<figure><Art id={entry.id}/><figcaption>Concept illustration</figcaption></figure>}
+{d.highlight&&<section class="insight">
+ <div><small>Engineering notes</small><h2>{d.highlight[0]}</h2></div>
+ <ul>{d.highlight.slice(1).map(point=><li>{point}</li>)}</ul>
+</section>}
 <Demo id={entry.id}/>
 <div class="reading"><aside>{headings.filter(h=>h.depth===2).map(h=><a href={'#'+h.slug}>{h.text}</a>)}</aside>
 <article><Content/></article></div>

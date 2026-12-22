@@ -4,5 +4,5 @@ import Art from './Art.astro'
 const {limit}=Astro.props
 const projects=(await getCollection('projects')).filter(x=>!x.data.draft).sort((a,b)=>a.data.order-b.data.order)
 ---
-<div class="gallery">{(limit ? projects.filter(project=>project.data.featured).slice(0,limit) : projects).map(({id,data:d},i)=><a class="row" data-search={["personal",d.title,d.summary,d.category,...d.tags].join(" ")} data-category={d.category} data-tags={JSON.stringify(d.tags)} data-star={String(d.featured)} href={'/projects/'+id}>
-{!d.image&&<Art id={id}/>}<small>{String(i+1).padStart(2,"0")}</small><div><div class="eyebrow">{d.category}</div><h2 class="project-title">{d.title}</h2><p>{d.summary}</p>{d.image&&<img loading="lazy" src={d.image} alt=""/>}<div class="tags">{d.tags.map(t=><b>{t}</b>)}</div></div><span>↗</span></a>)}</div>
+<div class="gallery">{(limit ? projects.filter(project=>project.data.featured).slice(0,limit) : projects).map(({id,data:d},i)=><a class="row" data-search={["personal",d.title,d.summary,d.category,...d.tags,...(d.highlight??[])].join(" ")} data-category={d.category} data-tags={JSON.stringify(d.tags)} data-star={String(d.featured)} href={'/projects/'+id}>
+{!d.image&&<Art id={id}/>}<small>{String(i+1).padStart(2,"0")}</small><div><div class="eyebrow">{d.category}</div><h2 class="project-title">{d.title}</h2><p>{d.summary}</p>{!limit&&d.highlight&&<div class="project-insight">{d.highlight[0]}</div>}{d.image&&<img loading="lazy" src={d.image} alt=""/>}<div class="tags">{d.tags.map(t=><b>{t}</b>)}</div></div><span>↗</span></a>)}</div>

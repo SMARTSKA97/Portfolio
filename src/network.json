@@ -1,0 +1,170 @@
+[
+  {
+    "id": "internet",
+    "label": "Internet",
+    "icon": "globe",
+    "parent": "",
+    "detail": "The remote service sends its response back along the highlighted path."
+  },
+  {
+    "id": "isp",
+    "label": "ISP",
+    "icon": "cloud",
+    "parent": "internet",
+    "detail": "Internet access enters the home through the ZTE device."
+  },
+  {
+    "id": "zte",
+    "label": "ZTE",
+    "icon": "ethernet-port",
+    "parent": "isp",
+    "detail": "The ZTE device links the main router to the ISP."
+  },
+  {
+    "id": "router",
+    "label": "OpenWrt",
+    "icon": "router",
+    "parent": "zte",
+    "detail": "My main router manages traffic between the internet, home devices and VLANs."
+  },
+  {
+    "id": "dns",
+    "label": "AdGuard",
+    "icon": "shield-check",
+    "parent": "router",
+    "detail": "AdGuard filters DNS lookups for configured clients before they connect to a destination."
+  },
+  {
+    "id": "server",
+    "label": "Server",
+    "icon": "server",
+    "parent": "router",
+    "detail": "Ubuntu Server runs on a third-generation Intel Core i3 with 16 GB of DDR3 at 1600 MHz and an H61 motherboard. Portainer manages over 30 Docker containers."
+  },
+  {
+    "id": "mesh",
+    "label": "Mesh Wi-Fi",
+    "icon": "wifi",
+    "parent": "router",
+    "detail": "Mesh access points extend wireless coverage to computers, phones and connected appliances."
+  },
+  {
+    "id": "personal",
+    "label": "Personal",
+    "icon": "network",
+    "parent": "mesh",
+    "detail": "My computer and phone can reach services such as Immich on the home server."
+  },
+  {
+    "id": "guest",
+    "label": "Guest VLAN",
+    "icon": "network",
+    "parent": "mesh",
+    "detail": "Visitors can reach internet services without access to my home server in this example."
+  },
+  {
+    "id": "iot",
+    "label": "IoT VLAN",
+    "icon": "network",
+    "parent": "mesh",
+    "detail": "A VLAN separates connected appliances from personal devices. OpenWrt controls traffic between segments."
+  },
+  {
+    "id": "pc",
+    "label": "Computer",
+    "icon": "monitor",
+    "parent": "personal",
+    "row": 7
+  },
+  {
+    "id": "phone",
+    "label": "Phone",
+    "icon": "smartphone",
+    "parent": "personal",
+    "row": 8
+  },
+  {
+    "id": "laptop",
+    "label": "Laptop",
+    "icon": "laptop",
+    "parent": "personal",
+    "row": 9
+  },
+  {
+    "id": "tablet",
+    "label": "Tablet",
+    "icon": "tablet",
+    "parent": "personal",
+    "row": 10
+  },
+  {
+    "id": "second-phone",
+    "label": "Phone 2",
+    "icon": "smartphone",
+    "parent": "personal",
+    "row": 11
+  },
+  {
+    "id": "visitor",
+    "label": "Guest phone",
+    "icon": "smartphone",
+    "parent": "guest",
+    "row": 7
+  },
+  {
+    "id": "visitor-laptop",
+    "label": "Laptop",
+    "icon": "laptop",
+    "parent": "guest",
+    "row": 8
+  },
+  {
+    "id": "visitor-phone",
+    "label": "Phone 2",
+    "icon": "smartphone",
+    "parent": "guest",
+    "row": 9
+  },
+  {
+    "id": "visitor-tablet",
+    "label": "Tablet",
+    "icon": "tablet",
+    "parent": "guest",
+    "row": 10
+  },
+  {
+    "id": "tv",
+    "label": "TV",
+    "icon": "tv",
+    "parent": "iot",
+    "row": 7
+  },
+  {
+    "id": "bulb",
+    "label": "Bulb",
+    "icon": "lightbulb",
+    "parent": "iot",
+    "row": 8
+  },
+  {
+    "id": "ac",
+    "label": "AC",
+    "icon": "air-vent",
+    "parent": "iot",
+    "row": 9
+  },
+  {
+    "id": "speaker",
+    "label": "Speaker",
+    "icon": "speaker",
+    "parent": "iot",
+    "row": 10
+  },
+  {
+    "id": "plug",
+    "label": "Plug",
+    "icon": "plug",
+    "parent": "iot",
+    "row": 11
+  }
+]

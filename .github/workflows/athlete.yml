@@ -1,0 +1,54 @@
+name: Refresh athlete dashboard
+on:
+  schedule:
+    # 00:30 UTC is 06:00 in Kolkata.
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-athlete-dashboard
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:sports
+      - name: Fetch and aggregate the last 12 weeks
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+        run: |
+          if [ -z "$INTERVALS_API_KEY" ]; then
+            echo "::error::Configure the INTERVALS_API_KEY repository secret."
+            exit 1
+          fi
+          for delay in 0 30 90; do
+            sleep "$delay"
+            if npm run dashboard; then exit 0; fi
+          done
+          exit 1
+      - name: Validate the updated portfolio
+        run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+      - name: Commit the aggregate snapshot only
+        run: |
+          if git diff --quiet -- src/athlete.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- src/athlete.json
+          git commit -m "Refresh weekly athlete dashboard" -- src/athlete.json
+          git push origin HEAD:main

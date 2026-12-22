@@ -21,13 +21,14 @@ export default {
   const url=new URL(request.url)
   if(url.pathname!=='/api/visitors')return env.ASSETS.fetch(request)
   if(request.method!=='GET')return new Response(null,{status:405})
-  if(!env.GA_SERVICE_ACCOUNT||!/^\d+$/.test(env.GA_PROPERTY_ID)||!/^\d{4}-\d{2}-\d{2}$/.test(env.GA_START_DATE))return new Response(null,{status:204})
+  const propertyId=env.GA_PROPERTY_ID ?? '509355173'
+  if(!env.GA_SERVICE_ACCOUNT||!/^\d+$/.test(propertyId)||!/^\d{4}-\d{2}-\d{2}$/.test(env.GA_START_DATE))return new Response(null,{status:204})
   const cacheKey=new Request(url.origin+'/api/visitors')
   const cached=await caches.default.match(cacheKey)
   if(cached)return cached
   try{
    const access=await token(JSON.parse(env.GA_SERVICE_ACCOUNT))
-   const report=await fetch('https://analyticsdata.googleapis.com/v1beta/properties/'+env.GA_PROPERTY_ID+':runReport',{
+   const report=await fetch('https://analyticsdata.googleapis.com/v1beta/properties/'+propertyId+':runReport',{
     method:'POST',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},
     body:JSON.stringify({dateRanges:[{startDate:env.GA_START_DATE,endDate:'today'}],metrics:[{name:'totalUsers'}]}),
     signal:AbortSignal.timeout(5000)

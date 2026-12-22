@@ -1,0 +1,75 @@
+---
+const stages = [
+ ['Collect','Intervals.icu','M2 13h5l3-9 4 16 3-7h5','I import 84 complete days of workouts and recovery readings through yesterday in Kolkata. Restricted workouts stay out.'],
+ ['Process','GitHub Actions','M4 5h8a7 7 0 0 1 7 7v3M4 9v10h8M1 5a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 17l3 3 7-7','A scheduled Node.js job groups the data into 12 weeks. Two rides on the same day count as two workouts and one active day.'],
+ ['Summarise','Weekly JSON','M8 3Q5 3 5 6v3q0 3-3 3 3 0 3 3v3q0 3 3 3M16 3q3 0 3 3v3q0 3 3 3-3 0-3 3v3q0 3-3 3M12 10v4','Only weekly aggregates and coverage counts reach the charts. Recovery averages need at least three readings per week.'],
+ ['Publish','Cloudflare Pages','M7 18H6A5 5 0 0 1 5 8a7 7 0 0 1 13 2 4 4 0 0 1 0 8h-1M12 21V10m-4 4 4-4 4 4','After tests and an Astro build pass, the job commits any changed snapshot. Cloudflare Pages rebuilds the dashboard.']
+]
+---
+<details id="pipeline">
+ <summary>
+  <span><small>A serverless data pipeline</small><strong>Automated Athlete Dashboard</strong></span>
+  <time>06:00 IST · Daily</time>
+ </summary>
+ <ol>
+  {stages.map(([verb,title,path,copy],i)=><li style={'--i:'+i}>
+   <span class="node"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path}/></svg></span>
+   <div><small>0{i+1} / {verb}</small><h3>{title}</h3><p>{copy}</p></div>
+  </li>)}
+ </ol>
+ <div class="controls">
+  <span>If the import fails after two retries, the last snapshot stays online.</span>
+  <button aria-pressed="false">Pause motion</button>
+  <a href="https://github.com/SMARTSKA97/Portfolio" target="_blank" rel="noopener">View source ↗</a>
+ </div>
+</details>
+<script>
+ const flow=document.querySelector('#pipeline')!
+ const pause=flow.querySelector('button')!
+ pause.onclick=()=>{
+  const paused=flow.classList.toggle('paused')
+  pause.setAttribute('aria-pressed',String(paused))
+  pause.textContent=paused?'Resume motion':'Pause motion'
+ }
+</script>
+<style>
+#pipeline{margin:2rem 0;border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--accent) 7%,transparent),transparent 60%),var(--bg);--pad:clamp(18px,2.5vw,42px)}
+#pipeline summary,.controls{display:flex;align-items:center;gap:20px;padding:22px var(--pad)}
+#pipeline summary{cursor:pointer;grid-template-columns:none}
+summary span{margin-right:auto}
+#pipeline strong{display:block;font-size:clamp(20px,2vw,30px);letter-spacing:-.045em;line-height:1.2;margin-top:6px}
+small,time{font:600 11px/1.4 monospace;color:var(--accent);text-transform:uppercase;letter-spacing:.09em}
+time{padding:7px 12px;border:1px solid var(--line);border-radius:30px}
+ol{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:0;padding:30px var(--pad);border-block:1px solid var(--line);background:radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) .8px,transparent 1px) 0 0/14px 14px;background-size:14px 14px;position:relative}
+li{position:relative;padding-right:9%;min-width:0}
+li:last-child{padding-right:0}
+.node{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--accent);margin-bottom:20px;animation:flash 10s infinite}
+li:not(:last-child)::before,li:not(:last-child)::after{content:'';position:absolute;left:54px;right:0;top:27px;height:1px;background:var(--line)}
+li:not(:last-child)::after{height:3px;top:26px;background:linear-gradient(90deg,transparent,var(--accent));transform-origin:left;animation:send 10s linear infinite}
+#pipeline li::after,#pipeline .node{animation-delay:calc(var(--i)*2.5s)}
+#pipeline.paused li::after,#pipeline.paused .node{animation-play-state:paused}
+@keyframes flash{0%,22%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 10%,transparent);border-color:var(--accent)}25%,100%{box-shadow:none}}
+@keyframes send{0%,100%{transform:scaleX(0)}24%{transform:scaleX(1);opacity:1}25%,99%{transform:scaleX(1);opacity:0}}
+#pipeline h3{font-size:clamp(19px,1.6vw,26px);margin:6px 0 10px;letter-spacing:-.04em}
+#pipeline p,.controls{font-size:14px;line-height:1.65;color:var(--ink);margin:0}
+#pipeline p{background:var(--bg);box-shadow:0 0 12px 6px var(--bg)}
+.controls span{margin-right:auto}
+.controls button,.controls a{font:inherit;font-weight:600;white-space:nowrap;color:var(--ink);cursor:pointer;background:none;border:0;padding:6px 0}
+.controls a{color:var(--accent)}
+.controls :is(a,button):hover{color:var(--accent);opacity:.8}
+@media(max-width:900px){
+ ol{grid-template-columns:1fr}
+ li{display:flex;gap:18px;padding:0 0 28px}
+ li:last-child{padding:0}
+ .node{flex:none;margin:0}
+ li:not(:last-child)::before,li:not(:last-child)::after{left:27px;top:54px;bottom:0;width:1px;height:auto}
+ li:not(:last-child)::after{left:26px;width:3px;transform-origin:top;background:linear-gradient(transparent,var(--accent));animation-name:down}
+ @keyframes down{0%,100%{transform:scaleY(0)}24%{transform:scaleY(1);opacity:1}25%,99%{transform:scaleY(1);opacity:0}}
+ .controls{flex-wrap:wrap;gap:12px 24px}
+ .controls span{width:100%}
+ #pipeline summary{flex-wrap:wrap;gap:10px}
+ summary span{flex:1}
+ time{order:3;flex-basis:100%;border:0;padding:0}
+}
+@media(prefers-reduced-motion:reduce){#pipeline li::after,.node{animation:none;display:none}.node{display:grid}.controls button{display:none}}
+</style>

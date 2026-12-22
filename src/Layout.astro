@@ -34,7 +34,8 @@ const canonical=new URL(Astro.url.pathname,origin)
 
 const project=entries.find(x=>Astro.url.pathname.replace(/\/$/,'')==='/projects/'+x.id)
 const schema={'@context':'https://schema.org','@type':project?'SoftwareSourceCode':'WebPage',name:title,url:canonical.href,description:summary,author:{'@type':'Person',name:p.name,jobTitle:p.role,sameAs:[p.github,p.linkedin]}}
-const ga=import.meta.env.PUBLIC_GA_ID
+const ga=import.meta.env.PUBLIC_GA_ID || 'G-MP49ML5FQX'
+const container=import.meta.env.PUBLIC_GTM_ID ?? 'GTM-WKWCKW6T'
 ---
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -46,7 +47,7 @@ const ga=import.meta.env.PUBLIC_GA_ID
 <script is:inline>try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')}catch{}</script>
 <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}></script>
 <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Portfolio projects"/>
-{ga&&<meta name="ga-id" content={ga}/>}
+{ga&&<meta name="ga-id" content={ga} data-container={container}/>}
 <script is:inline>try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark')}catch{}</script>
 <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}></script>
 <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Portfolio projects"/>
@@ -70,7 +71,7 @@ const ga=import.meta.env.PUBLIC_GA_ID
 </dialog>}
 <dialog id="palette" aria-label="Search site"><form method="dialog"><button>Close ×</button></form>
 <input type="search" aria-label="Search pages and projects" placeholder="Search pages, projects and tools" autofocus/>
-<div id="results"><div id="recent"></div><small>Quick actions</small><button data-action="theme">Toggle theme</button><button data-action="email" data-address={p.email}>Copy email</button><a href="/resume.pdf" download="Subhrajit-Karmakar.pdf">Download résumé PDF</a><small>Pages</small>{pages.map(([label,url])=><a href={url} data-terms={topics[url]}>{label}</a>)}<small>Credentials</small>{certs.map(({id,data})=><a href={'/certifications?open='+id} data-terms={[data.issuer,...skillsFor(id,data.skills)].join(' ')}>{data.title}</a>)}<small>Professional projects</small>{professional.map(item=><a href={'/projects/work/'+item.id} data-terms={['NIC professional projects',item.focus,...item.work,...item.skills].join(' ')}>{item.name}</a>)}<small>Personal projects</small>{entries.map(({id,data})=><a data-terms={[data.summary,...data.tags,data.category].join(' ')} href={'/projects/'+id}>Projects / {data.title}</a>)}</div>
+<div id="results"><div id="recent"></div><small>Quick actions</small><button data-action="theme">Toggle theme</button><button data-action="email" data-address={p.email}>Copy email</button><a href="/resume.pdf" download="Subhrajit-Karmakar.pdf">Download résumé PDF</a><small>Pages</small>{pages.map(([label,url])=><a href={url} data-terms={topics[url]}>{label}</a>)}<small>Credentials</small>{certs.map(({id,data})=><a href={'/certifications?open='+id} data-terms={[data.issuer,...skillsFor(id,data.skills)].join(' ')}>{data.title}</a>)}<small>Professional projects</small>{professional.map(item=><a href={'/projects/work/'+item.id} data-terms={['NIC professional projects',item.focus,...item.work,...item.skills].join(' ')}>{item.name}</a>)}<small>Personal projects</small>{entries.map(({id,data})=><a data-terms={[data.summary,...data.tags,...(data.highlight??[]),data.category].join(' ')} href={'/projects/'+id}>Projects / {data.title}</a>)}</div>
 <p hidden>No matches. Try a different keyword.</p></dialog>
 {ga&&<dialog id="privacy" aria-label="Analytics preferences"><form method="dialog"><button>Close ×</button></form><h2>Visitor analytics</h2><p>Allow Google Analytics to measure visits and report an aggregate visitor count? Change your choice in the footer.</p><div class="links"><button data-choice="yes">Allow</button><button data-choice="no">Decline</button></div></dialog>}
 <main id="main" set:html={body}></main>

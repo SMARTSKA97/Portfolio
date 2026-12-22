@@ -1,9 +1,13 @@
 ---
 import {icons} from '@iconify-json/lucide'
 const sports:Record<string,string>={Ride:'bike','Endurance ride':'mountain',Run:'footprints',Swim:'waves',Walk:'person-standing'}
-import activities from '../activities.json'
-const periods=['All time','2026 to date','2025']
-const asOf='2026-12-21'
+import Athlete from '../Athlete.astro'
+import snapshot from '../activities.json'
+const {activities,asOf}=snapshot
+const year=Number(asOf.slice(0,4))
+const periods=['All time',year+' to date',String(year-1)]
+const longest=activities.Ride[0]?.[4]
+const endurance=activities['Endurance ride'][0]
 const activityUrl='https://hof.everesting.com/activities/2f1ed2b4-a245-4555-b3e2-196d2e6563ea'
 import Layout from '../Layout.astro'
 import p from '../profile.json'
@@ -29,9 +33,10 @@ import p from '../profile.json'
 <p>1,882 kcal · 2,106 kJ of work · 90 W in the Strava summary</p>
 <p>Alpe du Zwift · 2 repeats · 8.50% gradient</p>
 <div class="links"><a href="https://www.strava.com/activities/17865057515">Strava activity ↗</a><a href={activityUrl}>Official activity ↗</a><a href="https://hof.everesting.com/athletes/ad543c37-00f4-4192-874b-99684d5ce487">Athlete profile ↗</a></div></dialog>
-<div><small>Long distance</small><h2>425.57 km</h2><p>My longest ride across eight endurance activities, covering 2,437.95 km in total.</p></div>
+{longest&&<div><small>Longest ride</small><h2>{longest} km</h2>{endurance&&<p>{endurance[0]} endurance rides covering {endurance[1]} km in total.</p>}</div>}
 </div>
-<h2>Training log</h2><p>Solo Rider SKA97 · <time id="snapshot" datetime={asOf}>Snapshot supplied 21 December 2026</time>. Endurance rides are shown separately and may overlap with the ride totals.</p>
+<Athlete/>
+<h2>Training log</h2><p>Solo Rider SKA97 · <time id="snapshot" datetime={asOf}>Updated {asOf}</time>. Endurance rides of 200 km or more also count towards the ride totals.</p>
 <div class="switch" id="periods">{periods.map((label,i)=><button aria-pressed={i===0?'true':'false'}>{label}</button>)}</div>
 <div class="chartbox"><div class="chart-title"><h3>Across sports</h3><select id="measure" aria-label="Training metric">{['Distance (km)','Activities','Elevation (m)','Moving time (hours)','Longest (km)'].map((v,j)=><option value={[1,0,3,2,4][j]}>{v}</option>)}</select></div>
 <div id="plot" aria-live="polite" data-activities={JSON.stringify(activities)}></div><small>Each bar uses the largest value in the chosen period as its scale.</small></div>
@@ -44,7 +49,7 @@ import p from '../profile.json'
  <span class="distance">{r && <>{r[1]} <span>km</span></>}</span>
  <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" set:html={icons.icons['chevron-down'].body}/>
  </summary>{r?<><div class="sessionstats">{[['Activities',r[0].toLocaleString('en-IN')],['Distance',r[1]+' km'],['Moving time',r[2]],['Elevation',r[3]+' m'],['Longest',r[4]+' km']].map(([name,value])=><div><small>{name}</small><strong>{value}</strong></div>)}</div>
- {r[6]&&<div class="indoors"><p>Indoors · {r[6]} activities · {r[7]} km · {r[8]}</p><div class="track"><div style={'width:'+100*Number(r[6])/Number(r[0])+'%'}></div></div><small>{(100*Number(r[6])/Number(r[0])).toFixed(1)}% of sessions indoors</small></div>}
+ {!!r[6]&&<div class="indoors"><p>Indoors · {r[6]} activities · {r[7]} km · {r[8]}</p><div class="track"><div style={'width:'+100*Number(r[6])/Number(r[0])+'%'}></div></div><small>{(100*Number(r[6])/Number(r[0])).toFixed(1)}% of sessions indoors</small></div>}
  {r[5]&&<div class="splits">{String(r[5]).split(' · ').map(x=><b>{x}</b>)}</div>}</>:<p>No activities recorded for this period.</p>}</details>
 })}</div>)}
 <div class="story"><h2>Long rides and triathlon training</h2><p>My endurance goals span cycling, swimming and running. The part I want to remember is the training between events, when the progress is harder to see.</p><h2>What I pay attention to on the bike</h2>

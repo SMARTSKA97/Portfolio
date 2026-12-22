@@ -5,6 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "node check.mjs",
+    "sports": "node scripts/sports.mjs",
+    "dashboard": "node scripts/sports.mjs --dashboard",
+    "test:sports": "node --test scripts/sports.test.mjs",
     "dev": "astro dev",
     "resume": "pdflatex -halt-on-error -output-directory=node_modules resume.tex && node -e \"require('node:fs').copyFileSync('node_modules/resume.pdf','public/resume.pdf')\"",
     "build": "astro build",

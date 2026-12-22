@@ -1,0 +1,122 @@
+#athlete{scroll-margin-top:82px;padding:44px 0 12px;margin-top:40px;container-type:inline-size;font-variant-numeric:tabular-nums;text-align:left}
+#athlete *{box-sizing:border-box}
+#athlete button{opacity:1;transition:none}
+#athlete button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.ath-head,.ath-caption,.ath-consistency,.ath-metrics button,.categories,.categories button,.periods{display:flex;align-items:center;gap:12px}
+.ath-head,.ath-caption,.ath-metrics button{justify-content:space-between}
+.ath-head{flex-wrap:wrap}
+#athlete h2{font-size:clamp(32px,4vw,54px);line-height:1.1;letter-spacing:-.055em;margin:8px 0 0}
+#athlete small{font:12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+#athlete .periods{border-radius:99px;padding:4px;border:1px solid var(--line);gap:3px}
+.periods button{border-radius:99px;font-size:14px;padding:9px 16px}
+.periods button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.ath-board{--tone:var(--accent);--pad:clamp(18px,2.6cqw,42px);background:color-mix(in srgb,var(--ink) 2%,var(--bg));border:1px solid var(--line);border-radius:22px;overflow:clip;margin-top:26px}
+.ath-board[data-section="1"]{--tone:#78decd}
+.ath-board[data-section="2"]{--tone:#c3adff}
+.ath-board[data-section="3"]{--tone:#fbb577}
+[data-theme=light] .ath-board[data-section="1"]{--tone:#00695d}
+[data-theme=light] .ath-board[data-section="2"]{--tone:#6240aa}
+[data-theme=light] .ath-board[data-section="3"]{--tone:#984b0c}
+.categories{gap:clamp(18px,3vw,56px);border-bottom:1px solid var(--line);padding-inline:var(--pad)}
+.categories button{border-bottom:2px solid transparent;color:var(--muted);font-weight:550;padding:20px 0;gap:8px}
+.categories button[aria-pressed=true]{color:var(--tone);border-color:currentColor}
+.categories button:hover{color:var(--ink)}
+.categories svg{width:19px;height:19px}
+.ath-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,29%);align-items:stretch}
+.ath-main{padding:var(--pad);min-width:0}
+#metric-value{font-size:clamp(36px,4.4cqw,76px);line-height:1.2;letter-spacing:-.055em;font-weight:580}
+.week-readout{text-align:right;font-size:13px;color:var(--muted)}
+.week-readout strong{display:block;color:var(--tone);font-size:21px}
+.ath-chart{display:flex;gap:14px;height:clamp(190px,19cqw,320px);margin:26px 0 36px}
+#ath-axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;color:var(--muted);font:12px/0 monospace;min-width:28px}
+.ath-field{position:relative;flex:1;min-width:0}
+#ath-line,#trend-plot{position:absolute;inset:0;width:100%;height:100%}
+#ath-line{overflow:visible;color:var(--tone)}
+#trend-plot{display:flex}
+#trend-plot button{flex:1;min-width:0;border-radius:6px}
+#trend-plot button:hover{background:color-mix(in srgb,var(--tone) 4%,transparent)}
+.ath-caption,.ath-legend,.metric-label,.ath-info{color:var(--muted);font-size:14px}
+.ath-caption{flex-wrap:wrap;font-size:13px}
+#ath-mean:before{content:'';display:inline-block;width:24px;border-top:1px dashed var(--muted);vertical-align:middle;margin-right:8px}
+.ath-metrics{border-left:1px solid var(--line);padding:18px;display:grid;gap:8px;grid-auto-rows:1fr}
+.ath-metrics button{padding:14px 16px;text-align:left;border-radius:14px;border:1px solid transparent;min-width:0}
+.ath-metrics button[aria-pressed=true],.ath-metrics button:hover{background:color-mix(in srgb,var(--tone) 7%,transparent);border-color:color-mix(in srgb,var(--tone) 40%,transparent);color:var(--ink)}
+.ath-metrics strong{display:block;font-size:clamp(18px,1.6cqw,30px);letter-spacing:-.035em;font-weight:550}
+.ath-metrics svg{width:30%;color:var(--muted)}
+.ath-metrics [aria-pressed=true] svg{color:var(--tone)}
+.ath-consistency{border-top:1px solid var(--line);padding:22px var(--pad);gap:20px}
+#ath-ring{width:68px;aspect-ratio:1;background:conic-gradient(var(--tone) var(--filled),var(--line) 0);display:grid;place-items:center;border-radius:50%;flex:none;font-size:15px;font-weight:600}
+#ath-ring:before{content:attr(data-text);display:grid;place-items:center;background:var(--bg);width:84%;height:84%;border-radius:50%}
+#ath-days{font-size:22px;font-weight:550}
+#ath-blocks{display:flex;gap:clamp(3px,1cqw,18px);flex:1;justify-content:center}
+#ath-blocks button{display:flex;flex-direction:column-reverse;gap:3px;flex:1;max-width:45px}
+#ath-blocks i{height:7px;background:var(--line);border-radius:2px}
+#ath-blocks .done{background:var(--tone)}
+.ath-info summary{display:flex;justify-content:space-between;padding:16px 0;align-items:center;gap:10px}
+.ath-info p{max-width:82ch}
+@container(max-width:880px){
+ .ath-body{display:flex;flex-direction:column}
+ .ath-metrics{border:none;border-top:1px solid var(--line);grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}
+ .ath-legend{display:none}
+ .categories{justify-content:space-between;gap:6px}
+ .categories button{font-size:14px}
+}
+@container(max-width:580px){
+ .categories button{flex-direction:column;gap:4px;font-size:clamp(11px,3.5cqw,14px);padding:14px 0}
+ .ath-board{--pad:14px}
+ #athlete small{font-size:10px}
+ #athlete .periods{width:100%}
+ .periods button{flex:1;padding:8px 0}
+ .ath-chart{gap:6px;margin:26px 0 34px;height:164px}
+ .ath-metrics button{padding:9px;align-items:start;flex-direction:column;gap:5px}
+ .ath-metrics svg{height:25px;width:100%;align-self:center}
+ .metric-label,.ath-info,.ath-caption{font-size:12px}
+ .ath-caption{gap:4px}
+ .ath-consistency{flex-wrap:wrap;gap:12px}
+ #ath-ring{width:52px;font-size:12px}
+ #ath-blocks{flex-basis:100%;order:3}
+ #ath-days{font-size:18px}
+ .week-readout{font-size:12px}
+ .week-readout strong{font-size:16px}
+ #metric-value{font-size:clamp(23px,7cqw,36px)}
+ #athlete .ath-main .ath-head{align-items:start;gap:6px}
+}
+@container(max-width:370px){.week-readout{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;text-align:left;width:100%}}
+
+.ath-board{--secondary:#4cdad1}
+.ath-board[data-section="1"]{--secondary:#889eff}
+.ath-board[data-section="2"]{--secondary:#f693ca}
+.ath-board[data-section="3"]{--secondary:#f67864}
+[data-theme=light] .ath-board{--secondary:#007979}
+[data-theme=light] .ath-board[data-section="1"]{--secondary:#3852ae}
+[data-theme=light] .ath-board[data-section="2"]{--secondary:#b32e72}
+[data-theme=light] .ath-board[data-section="3"]{--secondary:#ab3624}
+.ath-main{background:radial-gradient(ellipse at 90% 2%,color-mix(in srgb,var(--tone) 5%,transparent),transparent 60%)}
+.ath-main>.ath-head{min-height:88px}
+.plot-tools,.plot-tools div,.plot-tools button{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.plot-tools{justify-content:space-between;margin-top:14px;font-size:13px}
+#best-week{color:var(--tone);padding:8px 0;font-weight:540}
+.plot-tools div{padding:3px;gap:2px;border:1px solid var(--line);border-radius:10px}
+.plot-tools [data-view]{padding:6px 12px;border-radius:7px;color:var(--muted)}
+.plot-tools [aria-pressed=true]{color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,transparent)}
+.plot-tools svg{width:16px;height:16px}
+.ath-metrics button:not([aria-pressed=true]) svg{color:color-mix(in srgb,var(--secondary) 62%,var(--muted))}
+#ath-blocks button{padding:4px 2px;border-radius:4px}
+#ath-blocks button:not([aria-pressed=true]) .done{background:color-mix(in srgb,var(--tone) 48%,var(--line))}
+#ath-blocks button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 11%,transparent)}
+#ath-blocks button[aria-pressed=true] .done{box-shadow:0 0 8px color-mix(in srgb,var(--tone) 20%,transparent)}
+.crest{filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--tone) 26%,transparent))}
+@keyframes trace-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes rise-bar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .crest{stroke-dasharray:1;animation:trace-line .65s ease-out}
+ .ridges{animation:sweep .76s ease-out}
+ .column{animation:rise-bar .45s var(--delay) ease-out backwards}
+}
+@container(max-width:580px){
+ .plot-tools{font-size:12px;margin-top:6px}
+ .plot-tools [data-view]{padding:6px 8px}
+ #ath-blocks button{padding-inline:1px}
+}
+@container(max-width:400px){.plot-tools svg{display:none}.ath-main>.ath-head{min-height:102px}}

@@ -1,22 +1,27 @@
 ---
 title: Homelab Infrastructure
-summary: A self-hosted home server for photos, documents, source control and monitoring.
+summary: A Docker Compose repository for running a personal photo library, document archive, Git hosting and monitoring on one home server.
+highlight: ["Service boundaries", "Shared databases and caches support several self-hosted applications.", "Separate Docker Compose stacks group networking, shared services and applications so I can review changes by layer."]
 category: Infrastructure
 featured: true
 order: 3
-tags: [Docker Compose, Forgejo, Uptime Kuma]
+tags: [Docker Compose, Forgejo, Uptime Kuma, Portainer, OpenWrt]
 repo: https://github.com/SMARTSKA97/homelab-infra
 ---
-## Running everyday services
+## The services I depend on
 
-I use Immich for photos, Paperless for documents and Forgejo for Git repositories. They share one home server, but each has its own configuration. When I need to change how one application runs, I want to find its setup quickly.
+Immich stores my photos, Paperless organises documents and Forgejo hosts Git repositories. I run these alongside other services on Ubuntu Server with a third-generation Core i3 and 16 GB of memory. Portainer gives me a single place to manage more than 30 containers.
 
-## One repository for the server
+## Why the repository is split into stacks
 
-I moved the Docker Compose configurations into a single repository. Each service has its own README so I can look up the setup without retracing the original installation.
+Several applications depend on shared networking, databases or caches. I organise the Compose definitions around those dependencies. Starting the network and shared services first gives application containers somewhere to connect. Keeping the stacks separate makes a change to one service easier to review.
 
-## Checking availability
+## Opening a photo away from home
 
-A running container doesn’t guarantee a working application. I use Uptime Kuma to check whether services respond, then use the configuration history to see what changed if something stops working after an update.
+A browser can reach Immich through a custom domain and Cloudflare Tunnel. The connector on my server establishes the outbound tunnel. A device connected to my Tailscale network can instead reach the library through a private connection. A local request stays on the LAN when it uses the server’s local address.
 
-[Explore the services](/homelab)
+## Checking a deployment
+
+I use Git history to review configuration changes and Uptime Kuma to check whether applications actually respond. If an update leaves a container running but the application unavailable, I can compare the service configuration with the last working version and inspect the dependencies it needs.
+
+[Trace the network paths](/homelab)

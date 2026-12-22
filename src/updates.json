@@ -1,13 +1,22 @@
 {
   "evolving": true,
   "sections": {
-    "personal": "Adding project descriptions and case studies",
+    "personal": "Adding more examples to personal project case studies",
     "professional": "Documenting my contributions",
     "certifications": "Adding skills to each credential",
     "pictures": "More photos and project screenshots coming soon",
     "homelab": "Container catalogue coming soon"
   },
   "changes": [
+    {
+      "date": "2026-12-22",
+      "title": "Inside the homelab and personal projects",
+      "items": [
+        "Trace the serverless data pipeline beneath the athlete dashboard in Beyond Code.",
+        "Trace internet, DNS and local traffic from personal, guest and IoT devices.",
+        "Read expanded project notes covering workflows, design choices and edge cases."
+      ]
+    },
     {
       "date": "2026-12-21",
       "title": "More ways to explore my work",
