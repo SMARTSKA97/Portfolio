@@ -115,6 +115,11 @@ async function report(db,url){
  const panel=q.get('panel')==='audience'
  const hourly=q.get('interval')==='hour'
  const today=period(1,'').endDate
+ if(q.get('summary')==='milestones'){
+  const {results}=await db.prepare(`SELECT substr(hour,1,10) AS day,SUM(hits) AS views
+   FROM traffic WHERE kind='page' GROUP BY day ORDER BY day`).all()
+  return results
+ }
  if(q.get('summary')==='today'){
   const row=await db.prepare("SELECT SUM(browsers) AS total,SUM(hits) AS views FROM traffic WHERE kind='page' AND hour BETWEEN ? AND ?").bind(today+'T00',today+'T23').first()
   const pulse=await db.prepare("SELECT SUM(hits) AS n FROM traffic WHERE kind='active' AND hour>=?").bind(String(Math.floor(Date.now()/60000)-4)).first()

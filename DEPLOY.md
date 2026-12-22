@@ -64,3 +64,9 @@ Average session time uses the sum of visible-tab seconds divided by measured ses
 4. Open https://ska97homelab.uk/owner/ in a private window and verify Access prompts before the page loads. Check that /api/owner is also protected. Sign in, submit a test message on the portfolio and refresh the dashboard. Resolve the test message.
 
 The static shell contains no feedback. The API verifies the Access signature, issuer, audience, expiration and email on each request. Keep private D1 backups separate from public analytics. No dashboard password is needed.
+
+## Article sync
+
+The Update published articles workflow checks both RSS feeds at minutes 13 and 43 UTC each hour. Scheduled runs may be delayed. Enable Actions and allow the workflow to push to main. A changed snapshot is built and committed for Cloudflare Pages. Run manually from Actions to check sooner. The optional repository_dispatch event article-published can trigger the same job after a source deploy has published its RSS feed.
+
+Daily Deploy articles dated before 22 December 2026 UTC stay hidden via src/publications.js. Ultra Yatra has no cutoff. The homepage shows one link per publication and Writing shows up to three. A feed failure keeps the last successful snapshot for that site.

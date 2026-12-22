@@ -24,7 +24,7 @@ const topics:Record<string,string>={
  '/education':(await import('./education.json')).default.map(e=>e.title+' '+e.school).join(' '),
  '/certifications':(await getCollection('certifications',x=>!x.data.draft)).map(e=>e.data.title+' '+e.data.issuer).join(' '),
  '/':Object.values(p.skills).flat().join(' '),'/homelab':'Docker Compose network Immich Forgejo Paperless Cloudflare Uptime Kuma',
- '/beyond-code':'cycling running swimming endurance Zwift','/writing':'Ultra Yatra Daily Deploy Notion','/contact':'email LinkedIn GitHub'
+ '/beyond-code':'cycling running swimming endurance Zwift','/writing':'Ultra Yatra Notion','/contact':'email LinkedIn GitHub'
 }
 const certs=await getCollection('certifications',x=>!x.data.draft)
 const pages=[['Recruiter overview','/recruiter'],['Behind the portfolio','/colophon'],['Privacy','/privacy'],['Changelog','/changelog'],['Now','/now'],['Uses','/uses'],['Home','/'],...links,['Résumé','/resume']]

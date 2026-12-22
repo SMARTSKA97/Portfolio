@@ -67,10 +67,6 @@ export function renderInsights(data,{find,ranks,element,action,number,custom,hou
  find('#timed-sessions').textContent=(insights.measuredSessions||0)+' measured sessions'
  const seconds=insights.seconds
  find('#engaged').textContent=seconds==null?'—':Math.floor(seconds/60)+'m '+seconds%60+'s'
- const target=[10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000].find(n=>n>totals[2])||Math.ceil((totals[2]+1)/100000)*100000
- find('#goal').textContent=number(totals[2])+' / '+number(target)
- find('#view-goal').max=target
- find('#view-goal').value=totals[2]
  const heat=find('#heat')
  heat.replaceChildren()
  const show=(day,n)=>find('#heat-value').textContent=day+' · '+number(n)+(n===1?' view':' views')

@@ -36,7 +36,7 @@ const paths=Array.from({length:36},(_,i)=>Array.from({length:101},(_,j)=>{
 {Object.entries(p.skills).map(([name,items])=><div class="skill"><strong>{name}</strong><div class="tags">{items.map(item=><a class="skill-link" href={'/uses?skill='+encodeURIComponent(item)}><b>{item}</b></a>)}</div></div>)}
 <a class="more" href="/homelab">Explore my homelab →</a></section>
 <section><small>Background</small><h2>Education and training</h2><p>I studied computer science at Acharya Prafulla Chandra College and am pursuing my MCA at IGNOU alongside my work at NIC.</p><div class="links"><a href="/education">Academic timeline →</a><a href="/certifications">Certifications →</a></div></section>
-<section><h2>Latest writing</h2><Latest limit={1}/><a class="more" href="/writing">Explore both publications →</a></section>
+<section><h2>Latest writing</h2><Latest limit={1}/><a class="more" href="/writing">Explore writing →</a></section>
 <section><h2>Beyond code</h2><p>{p.about}</p><a href="/beyond-code">Outside work →</a></section></Layout>
 <style>
 .outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:16px;margin:28px 0}

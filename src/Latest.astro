@@ -1,9 +1,10 @@
 ---
 import feeds from './writing.json'
+import {publishedFeeds} from './publications.js'
 const {limit=3}=Astro.props
 ---
 <div class="published">
-{feeds.map(feed=><div><small>{feed.name}</small>{feed.items.slice(0,limit).map(item=>
+{publishedFeeds(feeds).map(feed=><div><small>{feed.name}</small>{feed.items.slice(0,limit).map(item=>
 <a href={item.url}><time datetime={item.date}>{item.date}</time><strong>{item.title} ↗</strong></a>)}</div>)}
 </div>
 <style>

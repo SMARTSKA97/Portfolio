@@ -135,5 +135,13 @@ for(const status of ['reviewed','resolved','new']){
  assert.equal((await response.json()).rows[0].status,status)
 }
 globalThis.fetch=originalFetch
+const {milestones,unlockDates}=await import('../src/view-milestones.js')
+assert.equal(milestones(99).next,100)
+assert.equal(milestones(100).next,250)
+assert.equal(milestones(200000).next,300000)
+const archive=await get('?summary=milestones')
+assert.equal(archive.reduce((sum,row)=>sum+row.views,0),(await lifetime()).views)
+assert.deepEqual(unlockDates([{day:'a',views:20},{day:'b',views:30}],[10,25,50],50),['a','b','b'])
+assert.deepEqual(unlockDates([{day:'a',views:20}],[10],30),[])
 sql.close()
 console.log('First-party analytics SQLite tests passed')

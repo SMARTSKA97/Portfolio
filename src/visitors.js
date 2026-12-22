@@ -1,8 +1,10 @@
 import {renderInsights} from './traffic-insights.js'
+import {setupMilestones} from './view-milestones.js'
 const trigger=document.querySelector('#visitors')
 const modal=document.querySelector('#traffic')
 if(trigger&&modal){
  const find=selector=>modal.querySelector(selector)
+ const updateViews=setupMilestones(find)
  const scrub=find('#scrub')
  const metrics=[...modal.querySelectorAll('[data-metric]')]
  const labels=['daily visitors','sessions','page views']
@@ -48,6 +50,7 @@ if(trigger&&modal){
     trigger.title='Open visitor analytics'
     for(const key of ['visits','sessions','views'])find('#all-'+key).textContent=number(lifetime[key])
     find('#lifetime').hidden=false
+    updateViews(lifetime.views)
    }
    const changed=version!==lastVersion
    lastVersion=version

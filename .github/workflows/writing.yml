@@ -1,8 +1,13 @@
 name: Update published articles
 on:
   schedule:
-    - cron: '17 2 * * *'
+    - cron: '13,43 * * * *'
+  repository_dispatch:
+    types: [article-published]
   workflow_dispatch:
+concurrency:
+  group: published-articles
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -15,9 +20,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/writing.test.mjs
       - run: npm run writing
-      - run: npm run build
+      - id: snapshot
+        run: |
+          if ! git diff --quiet -- src/writing.json; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.snapshot.outputs.changed == 'true'
+        run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
       - name: Publish changed article links only
         run: |
           git diff --quiet -- src/writing.json && exit 0
@@ -25,4 +38,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- src/writing.json
           git commit -m "Refresh published article links" -- src/writing.json
+          git pull --rebase origin main
           git push origin HEAD:main

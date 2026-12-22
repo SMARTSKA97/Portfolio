@@ -15,11 +15,6 @@ import p from '../profile.json'
 <p><strong>Engineering discipline × endurance grit.</strong> I write in Notion. When I mark a draft as published, the next Astro build turns it into a page served by Cloudflare Pages.</p>
 <div class="links"><a href={p.blog}>Read Ultra Yatra ↗</a><a href="/projects/ultra-yatra">Project notes →</a></div></div>
 <Publishing name="Ultra Yatra" editor="Notion database" stage="Astro build" posts={['Fuelling a long ride','Back in the saddle','My brevet kit']}/>
-<div><h2>Daily Deploy</h2>
-<p>Daily Deploy is where I write about everyday engineering decisions. A change in the activity map can lead to a longer story about what I tried and what I learned.</p>
-<p>I manage drafts in Daily Deploy’s own editor. Changing the status to Published puts the new article at the top of the feed.</p>
-<div class="links"><a href="https://thedailydeploy.ska97homelab.uk">Read Daily Deploy ↗</a><a href="/projects/daily-deploy">Project notes →</a></div></div>
-<Publishing name="Daily Deploy" editor="Daily Deploy editor" stage="Update feed" posts={['Tracing a cache miss','Reviewing SQL changes','Building the heatmap']}/>
 </div></section></Layout>
 <style>
 .publications{display:grid;grid-template-columns:1fr 1.2fr;gap:5rem 5vw;align-items:center}
