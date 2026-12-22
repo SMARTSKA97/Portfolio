@@ -1,3 +1,4 @@
+import {renderInsights} from './traffic-insights.js'
 const trigger=document.querySelector('#visitors')
 const modal=document.querySelector('#traffic')
 if(trigger&&modal){
@@ -8,12 +9,57 @@ if(trigger&&modal){
  const number=n=>n.toLocaleString()
  const date=day=>new Date(day.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})+(day.includes('T')?' '+day.slice(-2)+':00':'')
  let metric=0,days=30,data,request
- fetch('/api/visitors').then(r=>r.status===200?r.json():null).then(result=>{
-  if(Number.isSafeInteger(result?.total)){
-   trigger.querySelector('span').textContent=number(result.total)+' daily visits'
-   trigger.title='Since '+result.since+' · Open visitor dashboard'
+ const tabs=[...modal.querySelectorAll('[role=tab]')]
+ function selectTab(active){
+  for(const tab of tabs){
+   const selected=tab===active
+   tab.tabIndex=selected?0:-1
+   tab.setAttribute('aria-selected',String(selected))
+   find('#'+tab.getAttribute('aria-controls')).hidden=!selected
   }
- }).catch(()=>{})
+ }
+ tabs.forEach((tab,i)=>{
+  tab.onclick=()=>selectTab(tab)
+  tab.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+   e.preventDefault()
+   const next=tabs[e.key==='Home'?0:e.key==='End'?1:1-i]
+   selectTab(next)
+   next.focus()
+  }
+ })
+ let visible=false,summaryRequest,lastVersion
+ async function sync(force=false){
+  if(document.hidden||(!force&&!visible&&!modal.open))return
+  if(summaryRequest&&!force)return
+  summaryRequest?.abort()
+  const controller=new AbortController()
+  summaryRequest=controller
+  try{
+   const response=await fetch('/api/visitors?summary=today',{cache:'no-store',signal:controller.signal})
+   if(!response.ok)throw Error()
+   const result=await response.json()
+   if(controller.signal.aborted||!Number.isSafeInteger(result.total)||!result.today)return
+   find('#active-count').textContent=(result.active??0)+' active · 5 min'
+   const version=result.today+'-'+result.views+'-'+result.events
+   const lifetime=result.lifetime
+   if(lifetime&&['visits','sessions','views'].every(key=>Number.isSafeInteger(lifetime[key]))){
+    trigger.querySelector('span').textContent=number(lifetime.visits)+(lifetime.visits===1?' all-time visit':' all-time visits')
+    trigger.title='Open visitor analytics'
+    for(const key of ['visits','sessions','views'])find('#all-'+key).textContent=number(lifetime[key])
+    find('#lifetime').hidden=false
+   }
+   const changed=version!==lastVersion
+   lastVersion=version
+   today=result.today
+   from.max=to.max=today
+   if(modal.open&&changed&&(days||to.value===today))load(true)
+  }catch{
+   if(!controller.signal.aborted&&modal.open)find('#freshness').textContent='Update delayed'
+  }finally{
+   if(summaryRequest===controller)summaryRequest=null
+  }
+ }
  function inspect(){
   const i=Number(scrub.value)
   const row=data.series[i]
@@ -81,13 +127,13 @@ if(trigger&&modal){
   b.onclick=handler
   return b
  }
- function ranks(box,rows,all=false){
+ function ranks(box,rows,all=false,unit='sessions'){
   box.replaceChildren()
   const total=rows.reduce((sum,r)=>sum+r[1],0)
-  if(!total){box.textContent='No sessions reported';return}
+  if(!total){box.textContent='No '+unit+' reported';return}
   rows.slice(0,all?rows.length:5).forEach(([label,n],i)=>{
    const share=(100*n/total).toFixed(1)+'%'
-   const info=element('div',number(n)+' of '+number(total)+' sessions · Rank '+(i+1)+' of '+rows.length)
+   const info=element('div',number(n)+' of '+number(total)+' '+unit+' · Rank '+(i+1)+' of '+rows.length)
    info.className='insight'
    info.hidden=true
    const button=action(null,()=>{
@@ -100,7 +146,7 @@ if(trigger&&modal){
    button.append(element('small',share),element('span',label),element('b',number(n)))
    box.append(button,info)
   })
-  if(rows.length>5)box.append(action(all?'Show less':'Show more',()=>ranks(box,rows,!all)))
+  if(rows.length>5)box.append(action(all?'Show less':'Show more',()=>ranks(box,rows,!all,unit)))
  }
  const filter=find('.paths input'),mode=find('#mode'),more=find('#more-pages')
  let table=false,expanded=false
@@ -152,7 +198,7 @@ if(trigger&&modal){
     line.setAttribute('vector-effect','non-scaling-stroke')
     line.setAttribute('fill','none')
     svg.append(line)
-    button.replaceChildren(element('span',page.path),svg,element('b',number(page.views)+' views'))
+    button.replaceChildren(element('span',page.path),svg,element('b',number(page.views)+(page.views===1?' view':' views')))
     list.append(button,info)
    }
   }
@@ -162,7 +208,7 @@ if(trigger&&modal){
  more.onclick=()=>{expanded=!expanded;renderPages()}
  const [from,to]=modal.querySelectorAll('#dates input')
  const iso=t=>new Date(t).toISOString().slice(0,10)
- const today=iso(Date.now()+330*60000)
+ let today=iso(Date.now()+330*60000)
  const dayMs=86400000
  from.max=to.max=today
  const hourly=find('#hourly')
@@ -194,7 +240,7 @@ if(trigger&&modal){
   const d=new Date(today)
   custom(btn.dataset.current==='week'?iso(+d-((d.getUTCDay()+6)%7)*dayMs):today.slice(0,8)+'01',today)
  })
- async function load(){
+ async function load(quiet=false){
   if(days){from.value=iso(Date.parse(today)-(days-1)*dayMs);to.value=today}
   query=days?'days='+days:'from='+from.value+'&to='+to.value
   hourly.disabled=Date.parse(to.value)-Date.parse(from.value)>=7*dayMs
@@ -205,30 +251,33 @@ if(trigger&&modal){
   request=new AbortController()
   const {signal}=request
   const status=find('[role=status]')
-  status.textContent='Loading traffic…'
-  find('#report').hidden=true
-  find('#period').textContent=''
+  if(!quiet){
+   status.textContent='Loading traffic…'
+   find('#export-traffic').hidden=true
+   find('#report').hidden=true
+   find('#period').textContent=''
+   find('#freshness').textContent=''
+  }
   find('.retry').hidden=true
   try{
-   const response=await fetch('/api/visitors?'+query,{signal})
+   const response=await fetch('/api/visitors?'+query,{signal,cache:'no-store'})
    if(response.status!==200)throw Error()
-   data=await response.json()
+   const next=await response.json()
    if(signal.aborted)return
+   find('#freshness').textContent='Updated '+new Date().toLocaleTimeString('en-GB')
+   if(quiet&&!find('#report').hidden&&JSON.stringify(next)===JSON.stringify(data))return
+   data=next
    if(!data.totals.some(Boolean)){
+    find('#export-traffic').hidden=true
+   find('#report').hidden=true
     status.textContent='No visits recorded for this period yet.'
     return
    }
    status.textContent=''
    render()
-   boxes.slice(2).forEach(box=>box.textContent='Loading…')
-   try{
-    const details=await fetch('/api/visitors?'+query+'&panel=audience',{signal})
-    if(!details.ok)throw Error()
-    const parts=await details.json()
-    if(!signal.aborted)parts.forEach((rows,i)=>ranks(boxes[i+2],rows))
-   }catch{
-    if(!signal.aborted)boxes.slice(2).forEach(box=>box.textContent='Breakdown unavailable')
-   }
+   find('#export-traffic').hidden=false
+   renderInsights(data,{find,ranks,element,action,number,custom,hourly})
+   data.audience.forEach((rows,i)=>ranks(boxes[i+2],rows))
   }catch{
    if(signal.aborted)return
    status.textContent='Traffic reports are temporarily unavailable.'
@@ -243,5 +292,13 @@ if(trigger&&modal){
  })
  trigger.onclick=()=>{modal.showModal();load()}
  modal.onclose=()=>request?.abort()
- find('.retry').onclick=load
+ find('.retry').onclick=()=>load()
+ document.addEventListener('traffic-recorded',()=>sync(true))
+ document.addEventListener('visibilitychange',()=>sync())
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting
+  if(visible)sync()
+ }).observe(trigger)
+ setInterval(()=>sync(),15000)
+ sync(true)
 }

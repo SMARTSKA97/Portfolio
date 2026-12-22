@@ -4,8 +4,22 @@
 </button>
 <dialog id="traffic" aria-labelledby="traffic-title">
  <div class="heading">
-  <div><small>SKA97 / First-party analytics</small><h2 id="traffic-title">Site traffic</h2></div>
+  <div><small>SKA97 / Portfolio</small><h2 id="traffic-title">Visitor analytics</h2></div>
   <form method="dialog"><button aria-label="Close visitor dashboard">×</button></form>
+ </div>
+ <div class="heading">
+  <div id="lifetime" hidden>
+   <small>All time</small>
+   <span><b id="all-visits"></b> visits</span>
+   <span><b id="all-sessions"></b> sessions</span>
+   <span><b id="all-views"></b> views</span>
+  </div>
+  <div role="tablist" aria-label="Traffic reports">
+   <button role="tab" id="overview-tab" aria-controls="overview" aria-selected="true">Site traffic</button>
+   <button role="tab" id="audience-tab" aria-controls="audience" aria-selected="false" tabindex="-1">Analytics</button>
+  </div>
+  <span id="active-count" title="Estimated browsers seen in the last five minutes"></span>
+  <span id="freshness"></span>
  </div>
  <div class="heading">
   <div class="ranges" role="group" aria-label="Reporting period">
@@ -26,9 +40,11 @@
  <p role="status"></p>
  <button class="retry" hidden>Try again</button>
  <div id="report" hidden>
+  <div id="overview" role="tabpanel" aria-labelledby="overview-tab">
   <div class="metrics" role="group" aria-label="Chart metric">
-   {['Daily visitors','Sessions','Page views'].map((label,i)=><button data-metric={i} aria-pressed={i===0?'true':'false'}>{label}<strong></strong></button>)}
+   {['Daily visitors','Sessions','Page views'].map((label,i)=><button data-metric={i} aria-pressed={i===0?'true':'false'}>{label}<strong></strong><span class="delta"></span></button>)}
   </div>
+  <p id="compare"></p>
   <div class="chart">
    <output for="scrub"></output>
    <div class="plot">
@@ -37,6 +53,16 @@
    </div>
    <div class="axis"></div>
   </div>
+  <div class="insight-grid">
+   <article><h3>Peak day</h3><strong id="peak"></strong><span id="peak-day"></span></article>
+   <article><h3>Average visible time</h3><strong id="engaged"></strong><span>Per measured page</span></article>
+   <article><h3>Page view milestone</h3><strong id="goal"></strong><progress id="progress" aria-label="Views toward next milestone"></progress></article>
+  </div>
+  <div class="calendar-panel">
+   <h3>Activity by day</h3><output id="heat-value"></output>
+   <div class="heat-scroll"><div id="heat"></div></div>
+   <span>Monday to Sunday · Select a day for hourly traffic</span>
+  </div>
   <div class="heading paths">
    <h3>Pages</h3>
    <input type="search" placeholder="Filter paths or titles" aria-label="Filter paths or titles"/>
@@ -44,12 +70,28 @@
   </div>
   <div id="pages"></div>
   <button id="more-pages">Show more</button>
+  </div>
+  <div id="audience" role="tabpanel" aria-labelledby="audience-tab" hidden>
+  <div class="geo">
+   <div><h3>Sessions by country</h3><output id="place"></output>
+    <svg id="world" viewBox="0 0 1080 430" aria-label="World map of sessions" role="img"></svg>
+    <small>Map · Natural Earth</small>
+   </div>
+   <div><h3>Devices</h3><div id="ring"><strong></strong></div><div id="legend"></div></div>
+  </div>
+  <div class="highlights">
+   <section><h3>Project views</h3><div id="project-ranks"></div></section>
+   <section><h3>Certificate interactions</h3><div id="cert-ranks"></div></section>
+   <section><h3>Link clicks</h3><div id="click-ranks"></div></section>
+  </div>
   <p class="note">Sessions by category · Select a row for its share. Countries with fewer than five sessions are grouped.</p>
   <div class="breakdowns">
    {['Channels','Devices','Top sources','Browsers','Systems','Screen widths','Countries'].map(label=><section><h3>{label}</h3><div></div></section>)}
   </div>
  </div>
- <p class="note">Daily visitors count each browser once per day, so repeat days count again. Sessions restart after 30 minutes of inactivity. Entries show where sessions began. Reports refresh within a minute.</p>
+ </div>
+ <button id="export-traffic" hidden>Download CSV ↓</button>
+ <p class="note">All-time totals keep growing across dates and sessions. Visits count a browser once per day. Returning on another day adds a visit. After 30 minutes of inactivity, the next page starts a new session.</p>
 </dialog>
 <script src="./visitors.js"></script>
 <style>
@@ -105,4 +147,32 @@ output{font:13px monospace;color:var(--ink)}
 #traffic [hidden]{display:none!important}
 #traffic .ranges{justify-content:flex-start}
 @media(max-width:540px){#traffic #dates input{font-size:12px}#traffic .paths input{width:100%}#traffic .ranges button{font-size:12px;padding:6px}}
+#traffic [role=tablist]{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+#traffic [role=tab]{border-radius:0;border-bottom:2px solid transparent;color:var(--muted);font-weight:600}
+#traffic [aria-selected=true]{color:var(--accent);border-color:var(--accent)}
+#freshness{color:var(--muted);font:12px monospace}
+#traffic #audience .note{border:0;padding-top:0}
+#active-count{color:var(--accent);font-size:13px}
+#active-count:not(:empty)::before{content:'●';margin-right:7px}
+.delta,#compare,.insight-grid span,.calendar-panel span{font-size:12px;color:var(--muted)}
+#traffic .delta{display:block;color:var(--ink)}
+.insight-grid,.highlights,.geo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:18px}
+#traffic .insight-grid article,#traffic .highlights section,.calendar-panel,.geo{border:1px solid var(--line);border-radius:14px;padding:16px;margin-block:0;min-width:0}
+#traffic .insight-grid h3{margin:0;color:var(--muted);font-size:13px}
+#progress{accent-color:var(--accent);height:8px;width:100%}
+.heat-scroll{overflow:auto;padding:8px 0}
+#heat{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:13px;gap:3px}
+#traffic #heat :global(button){padding:0;border-radius:3px;background:color-mix(in srgb,var(--accent) var(--level),var(--line));min-height:0}
+#traffic #heat :global(button:hover){outline:1px solid var(--ink);outline-offset:0}
+.geo{grid-template-columns:2fr 1fr;gap:22px}
+#world{width:100%;display:block;margin:12px 0}
+#world :global(path){stroke:var(--bg);stroke-width:1;fill-rule:evenodd;cursor:crosshair}
+#world :global(path:hover){fill:var(--ink)}
+#ring{width:min(150px,95%);aspect-ratio:1;margin:14px auto;border-radius:50%;display:grid;place-items:center}
+#ring strong{display:grid;place-items:center;background:var(--bg);width:72%;aspect-ratio:1;border-radius:50%}
+#traffic #legend :global(button){display:flex;justify-content:space-between;gap:8px;font-size:12px;width:100%;padding:5px}
+#traffic #export-traffic{border:1px solid var(--line);color:var(--accent);margin-top:15px}
+@media(max-width:680px){.geo,.highlights{grid-template-columns:1fr}.insight-grid{grid-template-columns:1fr 1fr}.insight-grid article:last-child{grid-column:1/-1}.delta{font-size:10px}}
+#lifetime{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;width:100%;padding:14px 0;margin-bottom:8px;border-block:1px solid var(--line);color:var(--muted);font-size:13px}
+#lifetime b{color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
 </style>

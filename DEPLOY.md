@@ -17,9 +17,19 @@ Use Cloudflare Workers Builds with static assets and one server endpoint. GitHub
 
 From the repository root run `npx wrangler login`, then `npm run analytics:setup` with the Cloudflare account that hosts the site. The script creates or reuses portfolio-traffic, applies the idempotent SQL schema and updates the TRAFFIC binding for Pages and Workers. Commit both Wrangler files with the code. No database password belongs in Git. Deploy the site and check /api/visitors for JSON. Do not bind previews to production data. The old GA_SERVICE_ACCOUNT secret is unused and can be removed after switching.
 
-The same-origin POST returns 204 on success. GET reports are cached for 60 seconds. Only public route labels, hourly counters and separate categorical session aggregates are saved. No event history, raw referrers, visitor IDs or IP addresses are written to D1. Timestamps in local storage estimate daily browsers and 30-minute sessions. Repeat days count again. Devices, blocked storage, bots and concurrent tabs can affect totals. Page entries count session starts. GA4 history is separate. Counting starts by default unless declined, storage is unavailable, or GPC/DNT is active. Check applicable consent requirements before deployment.
+The same-origin POST returns 204 on success. Reports use no-store. While the footer or dialog is visible, a small daily summary is checked every 15 seconds. Only public route labels, hourly counters and separate categorical session aggregates are saved. No event history, raw referrers, visitor IDs or IP addresses are written to D1. Timestamps in local storage estimate daily browsers, five-minute activity and 30-minute sessions. Repeat days count again. Devices, blocked storage, bots and concurrent tabs can affect totals. Page entries count session starts. GA4 history is separate. Counting starts by default unless declined, storage is unavailable, or GPC/DNT is active. Check applicable consent requirements before deployment.
 
 Run `node scripts/test-worker.mjs` with Node 24 for SQLite tests. Local Astro preview serves static files only. Use Wrangler for end-to-end testing. Configure Cloudflare rate limits for /api/visitors before high traffic. Aggregate rows remain until removed by the database owner.
 
 ## Local and automated checks
 Run npm ci, npm run build and npm run bundle. The build checks links, duplicate credentials and certificate assets. Run npm run preview -- --port 4527 then npm test with Edge installed for the browser suite. Keep original files out of public if they contain private information.
+
+## All-time totals
+
+Keep the same TRAFFIC database ID across deployments. The first recorded page view seeds the lifetime counters from existing page history. Subsequent views update lifetime and hourly counts together. Only temporary active-browser signals expire. Back up D1 separately before administrative changes. Deleting or restoring the database can still remove counts.
+
+## Reading visitor analytics
+
+The five-minute indicator counts browser pulses across the current and previous four minute buckets. Background tabs do not send pulses. Average visible time divides reported visible seconds by measured pages, excluding views shorter than one second. A visible tab can be idle. Link and certificate counts measure clicks, including repeats. Tracking starts at deployment. The rankings use the public certificate slugs in scripts/traffic-labels.js and public project paths in worker.js. Extend these lists when adding pages or certificates.
+
+Growth compares calendar days in IST with the preceding equal-length period. Today may still be incomplete. Peak day and milestones use the selected range. The map uses Natural Earth 1:110m country boundaries (public domain), simplified in public/traffic-map.json. Small territories can be absent from the map. Country totals below five sessions are grouped. CSV downloads include aggregate data only.

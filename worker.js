@@ -1,4 +1,5 @@
- const sections=new Map([['/','Home'],['/about','About'],['/projects','Projects'],['/experience','Experience'],
+import {certificates} from './scripts/traffic-labels.js'
+const sections=new Map([['/','Home'],['/about','About'],['/projects','Projects'],['/experience','Experience'],
   ['/homelab','Homelab'],['/beyond-code','Beyond code'],['/certifications','Certifications'],['/education','Education'],
   ['/writing','Writing'],['/contact','Contact'],['/uses','Tools'],['/resume','Résumé']])
  for(const slug of ['chronora','cubetrainer','cyclinganalyser','daily-deploy','developerintelligence','financial-planner','groupcart','healthos','homelab','lifeos','mdviewer','ultra-yatra','zenigma','work/e-invoice','work/ifms-billing','work/module-management','work/user-management','work/wbjit']){
@@ -32,7 +33,7 @@ function dimensions(request,ua){
 }
 
 async function record(request,db,url){
- if(request.headers.get('origin')!==url.origin||request.headers.get('x-portfolio')!=='view')return fail(403)
+ if(request.headers.get('origin')!==url.origin)return fail(403)
  const ua=request.headers.get('user-agent')||''
  if(!ua||/bot|crawler|spider|preview|headless/i.test(ua)||request.headers.get('sec-gpc')==='1'||request.headers.get('dnt')==='1')return ok()
  const path=request.headers.get('x-page')
@@ -42,7 +43,34 @@ async function record(request,db,url){
  const session=Number(request.headers.get('x-session')==='1')
  const increment=db.prepare(`INSERT INTO traffic(hour,kind,label,hits,starts,browsers) VALUES(?,?,?,1,?,?)
  ON CONFLICT(kind,hour,label) DO UPDATE SET hits=hits+1,starts=starts+excluded.starts,browsers=browsers+excluded.browsers`)
- const writes=[increment.bind(hour,'page',path,session,first)]
+ const kind=request.headers.get('x-portfolio')
+ if(kind==='active'){
+  const minute=Math.floor(Date.now()/60000)
+  await db.batch([increment.bind(String(minute),'active','pulse',0,0),
+   db.prepare("DELETE FROM traffic WHERE kind='active' AND hour<?").bind(String(minute-5))])
+  return ok()
+ }
+ if(kind==='engagement'){
+  const seconds=Number(request.headers.get('x-seconds'))
+  if(!Number.isInteger(seconds)||seconds<1||seconds>3600)return fail(400)
+  await increment.bind(hour,kind,'visible',seconds,Number(request.headers.get('x-sample')==='1')).run()
+  return ok()
+ }
+ if(kind==='click'||kind==='certificate'){
+  const label=request.headers.get('x-label')
+  if(kind==='certificate'?!certificates.has(label):!['GitHub','Résumé','Contact','Copy email','Email'].includes(label))return fail(400)
+  await increment.bind(hour,kind,label,1,0).run()
+  return ok()
+ }
+ if(kind!=='view')return fail(400)
+ // Seed once from existing hourly history, then update both counters in the same D1 batch.
+ const seed=db.prepare(`INSERT INTO traffic(hour,kind,label,hits,starts,browsers)
+ SELECT 'all','lifetime','site',
+ (SELECT COALESCE(SUM(hits),0) FROM traffic WHERE kind='page'),
+ (SELECT COALESCE(SUM(starts),0) FROM traffic WHERE kind='page'),
+ (SELECT COALESCE(SUM(browsers),0) FROM traffic WHERE kind='page')
+ WHERE NOT EXISTS (SELECT 1 FROM traffic WHERE kind='lifetime' AND hour='all' AND label='site')`)
+ const writes=[seed,increment.bind('all','lifetime','site',session,first),increment.bind(hour,'page',path,session,first)]
  if(session)dimensions(request,ua).forEach((value,i)=>writes.push(increment.bind(hour,fields[i],value,1,0)))
  await db.batch(writes)
  return ok()
@@ -66,6 +94,14 @@ async function report(db,url){
  const panel=q.get('panel')==='audience'
  const hourly=q.get('interval')==='hour'
  const today=period(1,'').endDate
+ if(q.get('summary')==='today'){
+  const row=await db.prepare("SELECT SUM(browsers) AS total,SUM(hits) AS views FROM traffic WHERE kind='page' AND hour BETWEEN ? AND ?").bind(today+'T00',today+'T23').first()
+  const pulse=await db.prepare("SELECT SUM(hits) AS n FROM traffic WHERE kind='active' AND hour>=?").bind(String(Math.floor(Date.now()/60000)-4)).first()
+  const events=await db.prepare("SELECT SUM(hits) AS n FROM traffic WHERE kind IN ('engagement','click','certificate') AND hour BETWEEN ? AND ?").bind(today+'T00',today+'T23').first()
+  const lifetime=await db.prepare("SELECT browsers AS visits,starts AS sessions,hits AS views FROM traffic WHERE kind='lifetime' AND hour='all' AND label='site'").first()
+   ?? await db.prepare("SELECT COALESCE(SUM(browsers),0) AS visits,COALESCE(SUM(starts),0) AS sessions,COALESCE(SUM(hits),0) AS views FROM traffic WHERE kind='page'").first()
+  return {today,total:row.total||0,views:row.views||0,active:pulse.n||0,events:events.n||0,lifetime}
+ }
  if(!q.has('from')&&days===null){
   const row=await db.prepare("SELECT SUM(browsers) AS total, SUM(hits) AS views, MIN(hour) AS since FROM traffic WHERE kind='page'").first()
   return {total:row?.total||0,views:row?.views||0,since:row?.since?.slice(0,10)||today}
@@ -75,7 +111,7 @@ async function report(db,url){
  const valid=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().startsWith(d)
  if(!valid(startDate)||!valid(endDate)||startDate>endDate||endDate>today||Date.parse(endDate)-Date.parse(startDate)>=(hourly?7:365)*86400000)return null
  const bounds=[startDate+'T00',endDate+'T23']
- const {results}=await db.prepare("SELECT kind,label,SUM(starts) AS n FROM traffic WHERE kind!='page' AND hour BETWEEN ? AND ? GROUP BY kind,label").bind(...bounds).all()
+ const {results}=await db.prepare("SELECT kind,label,SUM(starts) AS n,SUM(browsers) AS samples FROM traffic WHERE kind!='page' AND hour BETWEEN ? AND ? GROUP BY kind,label").bind(...bounds).all()
  const categories=audience(results)
  if(panel)return categories.slice(2)
  const {results:rows}=await db.prepare(`SELECT substr(hour,1,?) AS stamp,label,SUM(hits) AS views,SUM(starts) AS starts,SUM(browsers) AS browsers
@@ -96,7 +132,16 @@ async function report(db,url){
   item.sessions+=starts
   item.trend[stamp.replace(/[-T]/g,'')]=views
  }
- return {startDate,endDate,totals,series:[...series.values()],paths:[...paths.values()].sort((a,b)=>b.views-a.views),channels:categories[0],devices:categories[1]}
+ const duration=Date.parse(endDate)-Date.parse(startDate)+86400000
+ const before=new Date(Date.parse(startDate)-duration).toISOString().slice(0,10)
+ const previous=await db.prepare("SELECT SUM(browsers) AS visitors,SUM(starts) AS sessions,SUM(hits) AS views FROM traffic WHERE kind='page' AND hour>=? AND hour<?").bind(before,startDate).first()
+ const grouped=kind=>results.filter(r=>r.kind===kind).map(r=>[kind==='certificate'?certificates.get(r.label)||'Other':r.label,r.n]).sort((a,b)=>b[1]-a[1])
+ const time=results.find(r=>r.kind==='engagement')
+ const countries=results.filter(r=>r.kind==='country'&&r.n>=5&&r.label!=='Other').map(r=>[r.label,r.n])
+ const insights={previous:[previous.visitors,previous.sessions,previous.views],before,
+  clicks:grouped('click'),certificates:grouped('certificate'),countries,
+  seconds:time?.samples?Math.round(time.n/time.samples):null}
+ return {insights,startDate,endDate,totals,series:[...series.values()],paths:[...paths.values()].sort((a,b)=>b.views-a.views),channels:categories[0],devices:categories[1],audience:categories.slice(2)}
 }
 
 export default {
@@ -107,14 +152,9 @@ export default {
   if(!env.TRAFFIC)return fail(503)
   try{
    if(request.method==='POST')return await record(request,env.TRAFFIC,url)
-   const key=new Request(url.origin+url.pathname+url.search)
-   const cached=await caches.default.match(key)
-   if(cached)return cached
    const body=await report(env.TRAFFIC,url)
    if(!body)return fail(400)
-   const result=Response.json(body,{headers:{'Cache-Control':'public, max-age=60'}})
-   ctx.waitUntil(caches.default.put(key,result.clone()))
-   return result
+   return Response.json(body,{headers:{'Cache-Control':'no-store'}})
   }catch(error){
    console.error('Traffic database request failed',error.name)
    return fail(503)

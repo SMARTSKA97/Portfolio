@@ -10,7 +10,28 @@
   "changes": [
     {
       "date": "2026-12-22",
-      "title": "First-party visitor analytics",
+      "title": "All-time traffic",
+      "items": ["The footer shows cumulative visits. All-time visits, sessions and page views stay visible while you explore shorter periods."]
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Explore traffic trends",
+      "items": [
+        "Select a day in the heatmap for hourly views, compare prior periods and export a CSV.",
+        "Explore the country map, device chart, popular projects, certificate interactions and link clicks.",
+        "See estimated active browsers, average visible time, peak days and page view milestones."
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Visitor analytics",
+      "items": [
+        "See today’s visitor count update without reloading. Switch between Site traffic for page trends and Analytics for audience breakdowns."
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Visitor counting",
       "items": [
         "Cloudflare Workers and D1 store aggregate counts without a visitor ID. Daily visits count returning browsers again on a new day.",
         "Use Analytics preferences in the footer to opt out. The dashboard remains available to everyone."
