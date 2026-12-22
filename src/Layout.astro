@@ -1,4 +1,5 @@
 ---
+import Visitors from './Visitors.astro'
 import '@fontsource-variable/geist'
 import './style.css'
 import './ui.css'
@@ -81,7 +82,7 @@ const container=import.meta.env.PUBLIC_GTM_ID ?? 'GTM-WKWCKW6T'
 <div><small>Explore</small><a href="/about">About</a><a href="/homelab">Homelab</a><a href="/beyond-code">Beyond code</a><a href="/writing">Writing</a></div>
 <div><small>Connect</small><a href="/contact">Contact</a><a href={p.linkedin} target="_blank" rel="noopener noreferrer"><Fragment set:html={icon('LinkedIn')}/> LinkedIn ↗</a><a href={p.github} target="_blank" rel="noopener noreferrer"><Fragment set:html={icon('GitHub')}/> GitHub ↗</a><a href="/feed.xml">Project RSS</a></div>
 </div>
-<div class="baseline"><small>© {new Date().getFullYear()} {p.name}</small><a href="/changelog" class="maintenance">{evolving?'Actively maintained':'Changelog'}{updated && <> · Last updated <time datetime={updated}>{formatDay(updated)}</time></>}</a><span id="visitors" hidden></span>{ga&&<button id="preferences">Analytics preferences</button>}<a href="#top">Back to top ↑</a></div>
+<div class="baseline"><small>© {new Date().getFullYear()} {p.name}</small><a href="/changelog" class="maintenance">{evolving?'Actively maintained':'Changelog'}{updated && <> · Last updated <time datetime={updated}>{formatDay(updated)}</time></>}</a>{ga&&<Visitors/>}{ga&&<button id="preferences">Analytics preferences</button>}<a href="#top">Back to top ↑</a></div>
 </footer><a href="#top" id="back" aria-label="Back to top" hidden>↑</a>
 <script>
 import "./interface.js"

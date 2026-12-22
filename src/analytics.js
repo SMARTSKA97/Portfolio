@@ -27,10 +27,4 @@ if(id&&/^G-[A-Z0-9]+$/.test(id)){
   try{localStorage.analytics=btn.dataset.choice}catch{dialog.close();return}
   location.reload()
  }
- fetch('/api/visitors').then(r=>r.ok?r.json():null).then(data=>{
-  if(!Number.isSafeInteger(data?.total))return
-  const el=document.getElementById('visitors')
-  el.textContent=data.total.toLocaleString()+' visitors since '+data.since+' · GA4'
-  el.hidden=false
- }).catch(()=>{})
 }

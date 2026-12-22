@@ -1,0 +1,108 @@
+<button id="visitors" aria-haspopup="dialog" aria-controls="traffic">
+ <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 15v-4m5 4V3m5 12V8m4 7V5"/></svg>
+ <span>Visitor dashboard</span> ↗
+</button>
+<dialog id="traffic" aria-labelledby="traffic-title">
+ <div class="heading">
+  <div><small>SKA97 / GA4</small><h2 id="traffic-title">Site traffic</h2></div>
+  <form method="dialog"><button aria-label="Close visitor dashboard">×</button></form>
+ </div>
+ <div class="heading">
+  <div class="ranges" role="group" aria-label="Reporting period">
+   {[1,7,30,90,180,365].map(days=><button data-days={days} aria-pressed={days===30?'true':'false'}>{days===1?'Today':days+' days'}</button>)}
+  </div>
+  <span id="period"></span>
+ </div>
+ <form id="dates">
+  <button type="button" data-shift="-1" aria-label="Previous period">←</button>
+  <input type="date" required aria-label="Start date"/>
+  <input type="date" required aria-label="End date"/>
+  <button type="submit">Apply</button>
+  <button type="button" data-shift="1" aria-label="Next period">→</button>
+  <button type="button" id="hourly" aria-pressed="false" title="Available for up to seven days">Hourly</button>
+  <button type="button" data-current="week">This week</button>
+  <button type="button" data-current="month">This month</button>
+ </form>
+ <p role="status"></p>
+ <button class="retry" hidden>Try again</button>
+ <div id="report" hidden>
+  <div class="metrics" role="group" aria-label="Chart metric">
+   {['Visitors','Sessions','Page views'].map((label,i)=><button data-metric={i} aria-pressed={i===0?'true':'false'}>{label}<strong></strong></button>)}
+  </div>
+  <div class="chart">
+   <output for="scrub"></output>
+   <div class="plot">
+    <svg viewBox="0 0 900 160" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <input id="scrub" type="range" min="0" aria-label="Inspect daily traffic"/>
+   </div>
+   <div class="axis"></div>
+  </div>
+  <div class="heading paths">
+   <h3>Pages</h3>
+   <input type="search" placeholder="Filter paths or titles" aria-label="Filter paths or titles"/>
+   <button id="mode" aria-pressed="false">Table view</button>
+  </div>
+  <div id="pages"></div>
+  <button id="more-pages">Show more</button>
+  <p class="note">Sessions by category · Select a row for its share. Countries with fewer than five sessions are grouped.</p>
+  <div class="breakdowns">
+   {['Channels','Devices','Top sources','Browsers','Systems','Screen widths','Countries'].map(label=><section><h3>{label}</h3><div></div></section>)}
+  </div>
+ </div>
+ <p class="note">GA4 counts visitors who opt in. Reports are cached for an hour. Today’s figures may change.</p>
+</dialog>
+<script src="./visitors.js"></script>
+<style>
+#visitors{display:inline-flex;align-items:center;gap:9px;color:var(--accent);border:1px solid var(--line);border-radius:30px;padding:8px 14px}
+#traffic{width:min(960px,95vw);max-height:92dvh;padding:clamp(16px,3vw,34px);font-size:14px;text-align:left;color:var(--ink);background:var(--bg);border-radius:22px}
+#traffic::backdrop{background:#030406ac;backdrop-filter:blur(6px)}
+#traffic button{cursor:pointer;border-radius:10px;float:none;position:static;color:var(--ink);padding:9px 13px;font:inherit}
+#traffic button:hover,#visitors:hover{border-color:var(--accent);color:var(--accent)}
+#traffic button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent);border-color:var(--accent)}
+.heading,.axis,.ranges{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.heading{margin-bottom:20px}
+#traffic form button{font-size:26px;line-height:1;border:1px solid var(--line)}
+#traffic h2{font-size:clamp(28px,4vw,42px);margin:4px 0;line-height:1.1}
+small{color:var(--accent);font:12px monospace;letter-spacing:.12em}
+.ranges{gap:2px;border:1px solid var(--line);padding:3px;border-radius:12px}
+#traffic .ranges button{padding:7px 10px}
+#period,.axis,.note{color:var(--muted);font-size:12px}
+.metrics,.breakdowns{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#traffic .metrics button{text-align:left;border:1px solid var(--line);min-width:0}
+strong{display:block;font-size:clamp(19px,3vw,32px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.chart{margin:22px 0}
+output{font:13px monospace;color:var(--ink)}
+.plot{position:relative;height:clamp(130px,22vh,210px);margin:12px 0;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%)}
+.plot svg,.plot input{position:absolute;inset:0;width:100%;height:100%;margin:0;max-width:none}
+.plot input{opacity:0;cursor:crosshair}
+.plot :global(rect:not([data-index])){opacity:.42}
+.plot:focus-within{outline:2px solid var(--accent)}
+.breakdowns section{padding:0;margin:0;min-width:0}
+#traffic h3{font-size:15px;letter-spacing:-.02em;margin:0 0 12px}
+.breakdowns :global(.rank){display:flex;justify-content:space-between;padding:7px 10px;margin-bottom:5px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,transparent) var(--share),transparent 0);font-size:13px}
+#traffic .note{margin:18px 0 0;border-top:1px solid var(--line);padding-top:14px}
+#traffic .retry{border:1px solid var(--line)}
+@media(max-width:680px){.breakdowns{grid-template-columns:1fr}.metrics{gap:5px}#traffic .metrics button{font-size:12px;padding:8px 5px}.ranges{font-size:12px}}
+#dates,.paths{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}
+#traffic input:not([type=range]),#traffic #dates button,#traffic #mode{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;min-width:0;max-width:100%;width:auto}
+#traffic #dates button:hover{border-color:var(--accent)}
+#traffic #dates button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#traffic #dates button:disabled{opacity:.4;cursor:default}
+#traffic .paths h3{margin:0 auto 0 0}
+#traffic #mode[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#traffic .breakdowns{margin-top:22px;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+#traffic :global(button.rank){width:100%;text-align:left;padding:7px;gap:8px;align-items:center;font-size:13px}
+#traffic :global(.rank span){margin-right:auto;overflow-wrap:anywhere}
+#traffic :global(.rank small){color:var(--muted);letter-spacing:0}
+#traffic :global(.insight){padding:8px 12px;color:var(--accent);font-size:13px}
+#traffic :global(.pathline){display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;width:100%;text-align:left;align-items:center;gap:12px;border-top:1px solid var(--line);border-radius:0;padding:10px 0}
+#traffic :global(.pathline svg){width:100%;height:38px;color:var(--accent)}
+#traffic :global(.pathline span){overflow-wrap:anywhere}
+#traffic :global(table){width:100%;font-size:13px;text-align:left;border-collapse:collapse;table-layout:fixed}
+#traffic :global(td){overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+#traffic :global(td button){padding:8px 0;overflow-wrap:anywhere;color:var(--accent)}
+#traffic :global(.highlight){color:var(--accent)}
+#traffic [hidden]{display:none!important}
+#traffic .ranges{justify-content:flex-start}
+@media(max-width:540px){#traffic #dates input{font-size:12px}#traffic .paths input{width:100%}#traffic .ranges button{font-size:12px;padding:6px}}
+</style>
