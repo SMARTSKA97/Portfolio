@@ -1,3 +1,4 @@
+import {receiveFeedback} from './scripts/receive-feedback.js'
 import {campaigns,media,hosts,sources,channelFor} from './src/attribution.js'
 import {certificates} from './scripts/traffic-labels.js'
 const sections=new Map([['/','Home'],['/about','About'],['/projects','Projects'],['/experience','Experience'],
@@ -64,7 +65,9 @@ async function record(request,db,url){
   const seconds=Number(request.headers.get('x-seconds'))
   if(!Number.isInteger(seconds)||seconds<1||seconds>3600)return fail(400)
   const sample=Number(request.headers.get('x-sample')==='1')
-  await db.batch([increment.bind(hour,kind,'visible',seconds,sample),increment.bind(hour,'sourceTime',source,seconds,sample)])
+  await db.batch([increment.bind(hour,kind,'visible',seconds,sample),increment.bind(hour,'sourceTime',source,seconds,sample),
+   increment.bind(hour,'pageTime',path,seconds,sample),
+   increment.bind(hour,'sessionTime','visible',seconds,Number(request.headers.get('x-session-sample')==='1'))])
   return ok()
  }
  if(kind==='click'||kind==='certificate'){
@@ -154,18 +157,28 @@ async function report(db,url){
  const before=new Date(Date.parse(startDate)-duration).toISOString().slice(0,10)
  const previous=await db.prepare("SELECT SUM(browsers) AS visitors,SUM(starts) AS sessions,SUM(hits) AS views FROM traffic WHERE kind='page' AND hour>=? AND hour<?").bind(before,startDate).first()
  const grouped=kind=>results.filter(r=>r.kind===kind).map(r=>[kind==='certificate'?certificates.get(r.label)||'Other':r.label,r.n]).sort((a,b)=>b[1]-a[1])
+ const sessionTime=results.find(r=>r.kind==='sessionTime')
+ for(const row of results){
+  if(row.kind==='pageTime'&&row.samples&&paths.has(row.label))paths.get(row.label).seconds=Math.round(row.n/row.samples)
+ }
  const time=results.find(r=>r.kind==='engagement')
  const countries=results.filter(r=>r.kind==='country'&&r.n>=5&&r.label!=='Other').map(r=>[r.label,r.n])
  const sourceTime=results.filter(r=>r.kind==='sourceTime'&&r.samples).map(r=>[r.label,Math.round(r.n/r.samples)])
  const insights={journey:Object.fromEntries(grouped('journey')),sourceTime,sourceClicks:grouped('sourceClick'),previous:[previous.visitors,previous.sessions,previous.views],before,
   clicks:grouped('click'),certificates:grouped('certificate'),countries,
+  sessionSeconds:sessionTime?.samples?Math.round(sessionTime.n/sessionTime.samples):null,
+  measuredSessions:sessionTime?.samples||0,
   seconds:time?.samples?Math.round(time.n/time.samples):null}
  return {insights,startDate,endDate,totals,series:[...series.values()],paths:[...paths.values()].sort((a,b)=>b.views-a.views),channels:categories[0],devices:categories[1],audience:categories.slice(2)}
 }
 
+import {owner} from './scripts/owner.js'
+
 export default {
  async fetch(request,env,ctx){
   const url=new URL(request.url)
+  if(url.pathname==='/api/owner')return owner(request,env)
+  if(url.pathname==='/api/feedback')return receiveFeedback(request,env.TRAFFIC,sections)
   if(url.pathname!=='/api/visitors')return env.ASSETS.fetch(request)
   if(!['POST','GET'].includes(request.method))return fail(405)
   if(!env.TRAFFIC)return fail(503)

@@ -1,4 +1,5 @@
 ---
+import Walkthrough from '../Walkthrough.astro'
 import Network from '../Network.astro'
 import ServiceCatalogue from '../ServiceCatalogue.astro'
 import Layout from '../Layout.astro'
@@ -10,8 +11,17 @@ import lab from '../lab.json'
 {lab.paths.map(([,steps,note],i)=><div class="route" data-hops={steps.length} style={"--cycle:"+(steps.length*2.3+1)+"s"} hidden={i!==0}>{i!==2&&<ol>{(steps as string[]).map((step,j)=><li style={'--hop:'+j}><small>0{j+1}</small>{step}</li>)}</ol>}<p>{note}</p>{i===2&&<Network/>}</div>)}
 <small>Illustrative paths · No live network data</small></div>
 <h2>Inside the network</h2><div class="panels">{lab.layers.map(([label,name,note])=><div><small>{label}</small><h3>{name}</h3><p>{note}</p></div>)}</div>
+<div id="media">
+<Walkthrough title="From a request to my media library" routes={[
+ {label:'Movie',steps:['Jellyseerr','Radarr','qBittorrent','Radarr import','Jellyfin'],note:'I request a movie in Jellyseerr. Radarr manages the movie and hands the transfer to qBittorrent. Once it finishes, Radarr imports the file into the library for Jellyfin to index and play.'},
+ {label:'TV series',steps:['Jellyseerr','Sonarr','qBittorrent','Sonarr import','Jellyfin'],note:'For a series, Sonarr tracks the requested episodes. After the transfer, Sonarr organises each episode by series and season. Jellyfin picks up the new files on a library scan.'},
+ {label:'Troubleshoot',steps:['Check request','Inspect queue','Review logs','Verify library'],note:'If a title is missing, I can check its request status, look for an incomplete transfer or import, inspect container logs in Dozzle and confirm that Jellyfin can see the library.'}
+]}/>
+<p class="media-note">Illustrative workflow for media I’m authorised to use. The diagram shows service roles without exposing my server configuration.</p>
+</div>
 <ServiceCatalogue/>
 <h2>Keeping it reproducible</h2><p>I keep Docker Compose configurations and service-specific setup notes together in a Git repository. When a change causes problems, I can compare revisions across services.</p><a href="/projects/homelab">View infrastructure project →</a></section></Layout>
+<style>.media-note{margin:-18px auto 38px;color:var(--muted);font-size:14px;text-align:center}</style>
 <script>
 const motion=document.querySelector<HTMLButtonElement>('#motion')!
 motion.onclick=()=>{

@@ -10,6 +10,11 @@
   "changes": [
     {
       "date": "2026-12-22",
+      "title": "Feedback, viewing time and media automation",
+      "items": ["Send private feedback from the footer, see estimated session and page times, and trace a movie or series request from Jellyseerr to Jellyfin."]
+    },
+    {
+      "date": "2026-12-22",
       "title": "Inside the lab and beyond",
       "items": ["Browse the service catalogue and trace example network requests.", "Explore lifetime cycling milestones, recent articles and five public project screenshots.", "Follow the project-to-contact journey in Visitor analytics."]
     },

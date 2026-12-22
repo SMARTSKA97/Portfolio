@@ -8,6 +8,8 @@ function csv(data){
  const values=[data.channels,data.devices,...data.audience,data.insights.certificates,data.insights.clicks,data.insights.sourceClicks,data.insights.sourceTime]
  values.forEach((items,i)=>items.forEach(([label,n])=>rows.push([groups[i],label,'','','',n])))
  for(const [label,n] of Object.entries(data.insights.journey))rows.push(['Session funnel',label,'','','',n])
+ rows.push(['Engagement','Average session seconds','','','',data.insights.sessionSeconds])
+ for(const p of data.paths)if(p.seconds!=null)rows.push(['Page average seconds',p.path,'','','',p.seconds])
  rows.push(['Engagement','Average visible seconds','','','',data.insights.seconds])
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"'
  const blob=new Blob([rows.map(row=>row.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
@@ -60,6 +62,9 @@ export function renderInsights(data,{find,ranks,element,action,number,custom,hou
  const [peak,high]=[...daily].sort((a,b)=>b[1]-a[1])[0]
  find('#peak').textContent=number(high)+(high===1?' view':' views')
  find('#peak-day').textContent=peak
+ const duration=insights.sessionSeconds
+ find('#session-time').textContent=duration==null?'—':Math.floor(duration/60)+'m '+duration%60+'s'
+ find('#timed-sessions').textContent=(insights.measuredSessions||0)+' measured sessions'
  const seconds=insights.seconds
  find('#engaged').textContent=seconds==null?'—':Math.floor(seconds/60)+'m '+seconds%60+'s'
  const target=[10,25,50,100,250,500,1000,2500,5000,10000,25000,50000,100000].find(n=>n>totals[2])||Math.ceil((totals[2]+1)/100000)*100000

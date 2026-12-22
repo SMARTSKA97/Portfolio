@@ -168,7 +168,7 @@ if(trigger&&modal){
    const values=data.series.map(([day])=>page.trend[day.replace(/[-T]/g,'')]||0)
    const max=Math.max(...values)
    const peak=data.series[values.indexOf(max)][0]
-   const info=element('div',page.title+' · '+number(page.sessions)+' entries · Peak '+number(max)+' views on '+date(peak))
+   const info=element('div',page.title+' · '+number(page.sessions)+' entries · Peak '+number(max)+' views on '+date(peak)+(page.seconds==null?' · No timing samples yet':' · Average visible time '+Math.floor(page.seconds/60)+'m '+page.seconds%60+'s'))
    info.hidden=true
    info.className='insight'
    const button=action(page.path,()=>{

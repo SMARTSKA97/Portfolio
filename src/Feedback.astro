@@ -1,0 +1,75 @@
+---
+import {topics} from './feedback-options.js'
+---
+<button id="give-feedback" aria-haspopup="dialog" aria-controls="feedback-dialog">Give feedback ↗</button>
+<dialog id="feedback-dialog" aria-labelledby="feedback-title">
+ <button type="button" class="dismiss" aria-label="Close feedback">Close ×</button>
+ <small>{Astro.url.pathname==='/'?'Home':Astro.url.pathname}</small>
+ <h2 id="feedback-title">What could be better?</h2>
+ <form>
+  <label>Feedback type<select name="topic">{topics.map(topic=><option>{topic}</option>)}</select></label>
+  <fieldset>
+   <legend>How useful was this page? · Optional</legend>
+   <div class="ratings">{[1,2,3,4,5].map(i=><label><input type="radio" name="rating" value={i}/><span>{i}</span></label>)}</div>
+   <div class="rating-ends"><span>Not useful</span><span>Very useful</span></div>
+  </fieldset>
+  <label>Your feedback<textarea name="message" rows="4" required maxlength="1200" placeholder="What worked, what got in the way, or what would you like to see?"></textarea></label>
+  <input type="text" name="website" hidden tabindex="-1" autocomplete="off" aria-hidden="true"/>
+  <p>This goes to my private inbox with the page path. Please leave out personal or sensitive details. <a href="/privacy">Privacy</a></p>
+  <button type="submit" class="cta">Send feedback →</button>
+ </form>
+ <p role="status" aria-live="polite"></p>
+</dialog>
+<script>
+ const dialog=document.querySelector<HTMLDialogElement>('#feedback-dialog')!
+ const form=dialog.querySelector('form')!
+ const status=dialog.querySelector<HTMLElement>('[role=status]')!
+ const submit=form.querySelector('button')!
+ document.querySelector<HTMLButtonElement>('#give-feedback')!.onclick=()=>{
+  if(form.hidden){form.hidden=false;status.textContent=''}
+  dialog.showModal()
+ }
+ dialog.querySelector<HTMLButtonElement>('.dismiss')!.onclick=()=>dialog.close()
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(submit.disabled)return
+  const fields=Object.fromEntries(new FormData(form))
+  if(!String(fields.message).trim()){status.textContent='Please write a message first.';return}
+  submit.disabled=true
+  status.textContent='Sending…'
+  try{
+   const response=await fetch('/api/feedback',{
+    method:'POST',credentials:'omit',referrerPolicy:'origin',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({...fields,rating:Number(fields.rating||0),page:location.pathname.replace(/\/$/,'')||'/'})
+   })
+   if(response.status===429){status.textContent='Too many submissions. Try again in a minute.';return}
+   if(response.status!==201&&response.status!==204)throw Error()
+   form.reset()
+   form.hidden=true
+   status.textContent='Thanks for taking the time. I’ll review your feedback.'
+   if(dialog.open)dialog.querySelector<HTMLButtonElement>('.dismiss')!.focus()
+  }catch{status.textContent='Couldn’t send your feedback. Please retry or use the contact page.'}
+  finally{submit.disabled=false}
+ }
+</script>
+<style>
+#give-feedback{color:var(--accent);padding:10px 0}
+#feedback-dialog{width:min(94vw,520px);max-height:92dvh;text-align:left;padding:clamp(18px,4vw,30px);font-size:15px}
+#feedback-dialog h2{font-size:clamp(26px,4vw,34px);margin:20px 0}
+.dismiss{float:right}
+#feedback-dialog form{display:grid;gap:16px;float:none}
+#feedback-dialog label{display:grid;gap:6px}
+#feedback-dialog :is(select,textarea){font:inherit;display:block;min-width:0;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px}
+fieldset{padding:0;border:0;min-width:0;margin:0}
+.ratings,.rating-ends{display:flex;gap:8px;margin-top:6px;justify-content:space-between}
+.ratings label{position:relative;flex:1}
+.ratings input{min-width:0;padding:0;position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ratings span{border:1px solid var(--line);border-radius:9px;padding:10px;text-align:center;color:var(--ink)}
+.ratings input:checked+span{background:var(--accent);color:var(--bg)}
+.ratings input:focus-visible+span{outline:2px solid var(--accent)}
+.rating-ends span,#feedback-dialog p{font-size:13px;color:var(--muted)}
+#feedback-dialog p{margin:0}
+#feedback-dialog p[role=status]:not(:empty){color:var(--accent);margin:12px 0}
+#feedback-dialog a{text-decoration:underline}
+</style>

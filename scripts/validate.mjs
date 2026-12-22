@@ -34,7 +34,7 @@ for(const file of files){
  }})
  parser.end(readFileSync('dist/'+file,'utf8'))
  anchors.set(file,ids)
- if(file!=='404.html')pages.push('<url><loc>'+site+route+'</loc></url>')
+ if(file!=='404.html'&&!file.startsWith('owner/'))pages.push('<url><loc>'+site+route+'</loc></url>')
 }
 writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.join('')+'</urlset>')
 writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+site+'/sitemap.xml\n')

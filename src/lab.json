@@ -118,9 +118,9 @@
     ],
     [
       "Data",
-      "PostgreSQL",
+      "PostgreSQL 16–18",
       "database",
-      "Relational storage for application records in the shared data stack."
+      "I run PostgreSQL v16, v17 and v18 for relational application data."
     ],
     [
       "Data",
@@ -133,6 +133,54 @@
       "RabbitMQ",
       "messages-square",
       "Message queues separate the applications producing work from the processes that consume it."
+    ],
+    [
+      "Security",
+      "Vaultwarden",
+      "key-round",
+      "A self-hosted password vault for managing credentials."
+    ],
+    [
+      "Infrastructure",
+      "Dozzle",
+      "scroll-text",
+      "A live view of container logs for following startup messages and tracking down errors."
+    ],
+    [
+      "Utilities",
+      "IT-Tools",
+      "wrench",
+      "A collection of browser utilities for formatting, encoding and everyday development tasks."
+    ],
+    [
+      "Media",
+      "Jellyseerr",
+      "search",
+      "The request interface for movies and TV series in my media library."
+    ],
+    [
+      "Media",
+      "Radarr",
+      "film",
+      "Manages movies and imports completed files into the movie library."
+    ],
+    [
+      "Media",
+      "Sonarr",
+      "tv",
+      "Tracks TV series and organises imported episodes by show and season."
+    ],
+    [
+      "Media",
+      "qBittorrent",
+      "download",
+      "Handles transfers for authorised media and reports completion to the library managers."
+    ],
+    [
+      "Media",
+      "Jellyfin",
+      "play",
+      "Streams the organised library to my devices and displays metadata for movies and episodes."
     ]
   ]
 }

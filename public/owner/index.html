@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Owner dashboard · ska97</title>
+<link rel="stylesheet" href="/owner/style.css"><script type="module" src="/owner/app.js"></script>
+</head><body><main>
+<header><a href="/">ska97<span>.</span></a><button id="lock">Sign out</button></header>
+<p class="tag">PRIVATE / OWNER</p><h1>Portfolio pulse</h1>
+<p role="status" id="notice"></p>
+<div hidden id="panel">
+<header><h2>Engagement</h2><select aria-label="Reporting period" id="days"><option value="7">Last 7 days</option><option selected value="30">Last 30 days</option><option value="90">Last 90 days</option></select></header>
+<div id="metrics"></div><div id="trend"></div><small>Daily page views · IST · Change compares the preceding period</small>
+<h3>Pages to review</h3><small>Shortest average visible time first, with at least 10 views. Short visits can also mean someone found an answer quickly.</small>
+<div id="pages"></div>
+<header><h2>Feedback</h2><button id="refresh">Refresh</button></header>
+<nav id="filters" aria-label="Message status"></nav>
+<div id="inbox"></div><footer><button id="prev">Previous</button><button id="next">Next</button></footer>
+</div></main></body></html>

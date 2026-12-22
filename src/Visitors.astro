@@ -55,9 +55,11 @@
   </div>
   <div class="insight-grid">
    <article><h3>Peak day</h3><strong id="peak"></strong><span id="peak-day"></span></article>
+   <article><h3>Average session time</h3><strong id="session-time"></strong><span id="timed-sessions"></span></article>
    <article><h3>Average visible time</h3><strong id="engaged"></strong><span>Per measured page</span></article>
    <article><h3>Page view milestone</h3><strong id="goal"></strong><progress id="view-goal" aria-label="Views toward next milestone"></progress></article>
   </div>
+  <p class="note">Time estimates use visible tabs and exclude hidden time. Idle tabs and overlapping windows can inflate them. Open a page row for its average.</p>
   <div class="calendar-panel">
    <h3>Activity by day</h3><output id="heat-value"></output>
    <div class="heat-scroll"><div id="heat"></div></div>
@@ -191,4 +193,6 @@ output{font:13px monospace;color:var(--ink)}
 #traffic .journey h3{margin:10px 0 16px}
 #traffic .journey p{font-size:13px;margin:14px 0 0}
 #journey-steps :global(div){display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;margin:6px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent) var(--ratio),transparent 0)}
+#traffic .insight-grid{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
+#traffic .insight-grid article:last-child{grid-column:auto}
 </style>

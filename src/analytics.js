@@ -46,7 +46,7 @@ async function collect(){
    'X-Source':source,'X-Medium':tags.medium,'X-Campaign':tags.campaign,'X-Referrer':tags.host,'X-Width':String(screen.width)}
   const response=await fetch('/api/visitors',{method:'POST',headers,credentials:'omit',referrerPolicy:'origin',keepalive:true})
   if(response.ok){
-   if(localStorage.analytics!=='no')localStorage.setItem(key,JSON.stringify({day,last:now,source,stage,campaignKey:session?campaignKey:previous.campaignKey}))
+   if(localStorage.analytics!=='no')localStorage.setItem(key,JSON.stringify({day,last:now,source,stage,measured:!session&&!!previous.measured,campaignKey:session?campaignKey:previous.campaignKey}))
    cleanLink()
    document.dispatchEvent(new Event('traffic-recorded'))
   }
@@ -77,7 +77,13 @@ function elapsed(){
  if(visibleSince!==null){
   const seconds=Math.min(3600,Math.floor((performance.now()-visibleSince)/1000))
   if(seconds>0){
-   send('engagement',{'X-Seconds':String(seconds),'X-Sample':sample?'1':'0'})
+   try{
+    if(localStorage.analytics==='no')return
+    const visit=JSON.parse(localStorage.getItem(key)||'null')
+    if(!visit)return
+    send('engagement',{'X-Seconds':String(seconds),'X-Sample':sample?'1':'0','X-Session-Sample':visit.measured?'0':'1'})
+    if(!visit.measured)localStorage.setItem(key,JSON.stringify({...visit,measured:true}))
+   }catch{return}
    sample=false
   }
  }
@@ -86,7 +92,7 @@ function elapsed(){
 if(enabled){
  pulse()
  setInterval(pulse,15000)
- setInterval(elapsed,60000)
+ setInterval(elapsed,30000)
  document.addEventListener('visibilitychange',()=>{elapsed();pulse()})
  document.addEventListener('click',e=>{
   const card=e.target.closest('.entry[data-id]')
