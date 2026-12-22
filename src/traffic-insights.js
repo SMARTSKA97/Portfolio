@@ -4,8 +4,8 @@ function csv(data){
  const rows=[['Group','Label','Daily visitors','Sessions or entries','Views','Count']]
  for(const row of data.series)rows.push(['Traffic',...row])
  for(const p of data.paths)rows.push(['Page',p.path,'',p.sessions,p.views])
- const groups=['Channel','Device','Source','Browser','System','Width','Country','Certificate','Link']
- const values=[data.channels,data.devices,...data.audience,data.insights.certificates,data.insights.clicks]
+ const groups=['Channel','Device','Source','Browser','System','Width','Country','Medium','Campaign','Referring domain','Landing page','Certificate','Link','Click by source','Visible seconds per page by source']
+ const values=[data.channels,data.devices,...data.audience,data.insights.certificates,data.insights.clicks,data.insights.sourceClicks,data.insights.sourceTime]
  values.forEach((items,i)=>items.forEach(([label,n])=>rows.push([groups[i],label,'','','',n])))
  rows.push(['Engagement','Average visible seconds','','','',data.insights.seconds])
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"'
@@ -69,7 +69,13 @@ export function renderInsights(data,{find,ranks,element,action,number,custom,hou
  heat.replaceChildren()
  const show=(day,n)=>find('#heat-value').textContent=day+' · '+number(n)+(n===1?' view':' views')
  show(peak,high)
+ let week
  for(const [day,n] of daily){
+  const weekday=(new Date(day).getUTCDay()+6)%7
+  if(!week||weekday===0){
+   week=element('div')
+   heat.append(week)
+  }
   const b=action('',()=>{
    hourly.setAttribute('aria-pressed','true')
    custom(day,day)
@@ -77,14 +83,24 @@ export function renderInsights(data,{find,ranks,element,action,number,custom,hou
   })
   b.setAttribute('aria-label',day+' · '+n+' views, show hourly')
   b.onfocus=b.onpointerenter=()=>show(day,n)
-  if(!heat.childElementCount)b.style.gridRow=String((new Date(day).getUTCDay()+6)%7+1)
+  b.style.gridRow=String(weekday+1)
   b.style.setProperty('--level',(n?20+80*Math.sqrt(n/high):0)+'%')
-  heat.append(b)
+  week.append(b)
  }
  const projects=paths.filter(p=>p.path.startsWith('/projects/')).map(p=>[p.title,p.views])
  ranks(find('#project-ranks'),projects,false,'views')
  ranks(find('#cert-ranks'),insights.certificates,false,'interactions')
  ranks(find('#click-ranks'),insights.clicks,false,'clicks')
+ ranks(find('#source-clicks'),insights.sourceClicks,false,'clicks')
+ const times=find('#source-time')
+ times.replaceChildren()
+ if(!insights.sourceTime.length)times.textContent='No measured pages yet'
+ for(const [label,value] of insights.sourceTime){
+  const row=element('div',label)
+  row.className='rank'
+  row.append(element('b',value+'s'))
+  times.append(row)
+ }
  const total=devices.reduce((a,b)=>a+b[1],0)
  const center=find('#ring strong'),legend=find('#legend')
  center.textContent=number(total)

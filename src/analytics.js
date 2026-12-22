@@ -1,3 +1,12 @@
+import {attribution} from './attribution.js'
+const landing=new URL(location.href)
+const tags=attribution(landing,document.referrer)
+let source=tags.source
+function cleanLink(){
+ const current=new URL(location.href)
+ for(const key of [...current.searchParams.keys()])if(/^utm_/i.test(key))current.searchParams.delete(key)
+ if(current.href!==location.href)history.replaceState(history.state,'',current.href)
+}
 const preferences=document.getElementById('privacy')
 const blocked=navigator.globalPrivacyControl||navigator.doNotTrack==='1'
 const key='portfolio.activity'
@@ -15,17 +24,6 @@ for(const btn of preferences.querySelectorAll('[data-choice]'))btn.onclick=()=>{
  }catch{preferences.close()}
 }
 
-function source(){
- if(!document.referrer)return 'Direct'
- const ref=new URL(document.referrer)
- if(ref.origin===location.origin)return 'Internal'
- const host=ref.hostname.replace(/^www\./,'')
- if(/^google\./.test(host))return 'Google'
- if(['linkedin.com','github.com','bing.com','duckduckgo.com'].includes(host))
-  return {'linkedin.com':'LinkedIn','github.com':'GitHub','bing.com':'Bing','duckduckgo.com':'DuckDuckGo'}[host]
- return ['instagram.com','facebook.com','t.co','x.com','reddit.com'].includes(host)?'Social':'Referral'
-}
-
 async function collect(){
  if(!enabled||document.visibilityState!=='visible')return
  document.removeEventListener('visibilitychange',collect)
@@ -35,13 +33,17 @@ async function collect(){
   const day=Math.floor((now+330*60000)/86400000)
   const previous=JSON.parse(localStorage.getItem(key)||'{}')
   const first=previous.day!==day
-  const session=!previous.last||now-previous.last>=1800000
+  const campaignKey=[tags.source,tags.medium,tags.campaign].join('|')
+  const newTag=tags.tagged&&campaignKey!==previous.campaignKey
+  const session=!previous.last||now-previous.last>=1800000||newTag
+  if(!session)source=previous.source||tags.source
   const headers={'X-Portfolio':'view','X-Page':location.pathname.replace(/\/$/,'')||'/',
    'X-First':first?'1':'0','X-Session':session?'1':'0',
-   'X-Source':source(),'X-Width':String(screen.width)}
+   'X-Source':source,'X-Medium':tags.medium,'X-Campaign':tags.campaign,'X-Referrer':tags.host,'X-Width':String(screen.width)}
   const response=await fetch('/api/visitors',{method:'POST',headers,credentials:'omit',referrerPolicy:'origin',keepalive:true})
   if(response.ok){
-   if(localStorage.analytics!=='no')localStorage.setItem(key,JSON.stringify({day,last:now}))
+   if(localStorage.analytics!=='no')localStorage.setItem(key,JSON.stringify({day,last:now,source,campaignKey:session?campaignKey:previous.campaignKey}))
+   cleanLink()
    document.dispatchEvent(new Event('traffic-recorded'))
   }
  }catch{}
@@ -52,7 +54,7 @@ collect()
 function send(kind,extra={}){
  try{
   if(!enabled||localStorage.analytics==='no')return
-  const headers={'X-Portfolio':kind,'X-Page':location.pathname.replace(/\/$/,'')||'/',...extra}
+  const headers={'X-Portfolio':kind,'X-Source':source,'X-Page':location.pathname.replace(/\/$/,'')||'/',...extra}
   fetch('/api/visitors',{method:'POST',headers,credentials:'omit',referrerPolicy:'origin',keepalive:true}).catch(()=>{})
  }catch{}
 }
@@ -92,6 +94,7 @@ if(enabled){
   const name=e.target.closest('button[data-email]')?'Copy email':
    link?.protocol==='mailto:'?'Email':link?.hostname==='github.com'?'GitHub':
    link?.origin===location.origin&&/^\/contact\/?$/.test(link.pathname)?'Contact':
+   link?.origin===location.origin&&link.pathname==='/resume.pdf'?'Resume PDF':
    link?.origin===location.origin&&/resume|résumé/i.test(link.pathname)?'Résumé':null
   if(name)send('click',{'X-Label':name})
  },true)

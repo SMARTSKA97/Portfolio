@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import worker from '../worker.js'
+import {attribution} from '../src/attribution.js'
 
 const sql=new DatabaseSync(':memory:')
 sql.exec(readFileSync('migrations/0001_traffic.sql','utf8'))
@@ -66,5 +67,20 @@ await visit({'x-first':'0','x-session':'1'})
 assert.deepEqual(await lifetime(),{visits:2,sessions:4,views:5})
 assert.equal((await get('?summary=today')).total,1)
 assert.equal((await get('')).total,2)
+const tags=attribution(new URL(origin+'/?utm_source=linkedin&utm_medium=social&utm_campaign=portfolio_launch'),'https://google.com/')
+assert.equal(tags.source,'LinkedIn')
+assert.equal(attribution(new URL(origin),'https://www.linkedin.com/feed/').source,'LinkedIn')
+assert.equal(attribution(new URL(origin+'/?utm_campaign=private-address'),'').campaign,'other')
+const tagged={'x-source':tags.source,'x-medium':tags.medium,'x-campaign':tags.campaign,'x-referrer':'linkedin.com','x-page':'/homelab'}
+await visit(tagged)
+await visit({...tagged,'x-session':'0','x-first':'0'})
+await visit({...tagged,'x-portfolio':'click','x-label':'Resume PDF'})
+await visit({...tagged,'x-portfolio':'engagement','x-seconds':'42','x-sample':'1'})
+const traffic=await get('?days=1')
+for(const [i,label] of [[0,'LinkedIn'],[5,'social'],[6,'portfolio_launch'],[7,'linkedin.com'],[8,'/homelab']]){
+ assert.equal(new Map(traffic.audience[i]).get(label),1)
+}
+assert.equal(new Map(traffic.insights.sourceClicks).get('LinkedIn · Resume PDF'),1)
+assert.equal(new Map(traffic.insights.sourceTime).get('LinkedIn'),42)
 sql.close()
 console.log('First-party analytics SQLite tests passed')

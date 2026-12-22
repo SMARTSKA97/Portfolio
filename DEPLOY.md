@@ -33,3 +33,9 @@ Keep the same TRAFFIC database ID across deployments. The first recorded page vi
 The five-minute indicator counts browser pulses across the current and previous four minute buckets. Background tabs do not send pulses. Average visible time divides reported visible seconds by measured pages, excluding views shorter than one second. A visible tab can be idle. Link and certificate counts measure clicks, including repeats. Tracking starts at deployment. The rankings use the public certificate slugs in scripts/traffic-labels.js and public project paths in worker.js. Extend these lists when adding pages or certificates.
 
 Growth compares calendar days in IST with the preceding equal-length period. Today may still be incomplete. Peak day and milestones use the selected range. The map uses Natural Earth 1:110m country boundaries (public domain), simplified in public/traffic-map.json. Small territories can be absent from the map. Country totals below five sessions are grouped. CSV downloads include aggregate data only.
+
+## Campaign links
+
+Share `https://ska97homelab.uk/?utm_source=linkedin&utm_medium=social&utm_campaign=portfolio_launch` to attribute the launch post. A different tagged campaign begins a session, including for returning visitors. Repeat loads within the session retain the same source. The daily visitor count remains independent. A tagged link indicates which link was used, even when forwarded elsewhere. PDF metrics count link clicks, not completed downloads.
+
+Edit src/attribution.js before sharing new campaign names. Only approved labels and referrer domains are reported. Unknown campaign values are grouped as other. The browser stores the session source and normalized campaign key locally with its visit timestamps. Declining disables collection. Campaign data starts at deployment and does not backfill historical traffic.

@@ -1,3 +1,4 @@
+import {campaigns,media,hosts,sources,channelFor} from './src/attribution.js'
 import {certificates} from './scripts/traffic-labels.js'
 const sections=new Map([['/','Home'],['/about','About'],['/projects','Projects'],['/experience','Experience'],
   ['/homelab','Homelab'],['/beyond-code','Beyond code'],['/certifications','Certifications'],['/education','Education'],
@@ -15,21 +16,24 @@ function period(days,since){
 }
 
 
-const fields=['channel','device','source','browser','system','width','country']
+const fields=['channel','device','source','browser','system','width','country','medium','campaign','referrer','landing']
 const ok=()=>new Response(null,{status:204})
 const fail=status=>new Response(null,{status,headers:{'Cache-Control':'no-store'}})
 function dimensions(request,ua){
  const ref=request.headers.get('x-source')
- const sources=['Direct','Search','Social','Referral','GitHub','LinkedIn','Google','Bing','DuckDuckGo','Internal']
  const source=sources.includes(ref)?ref:'Direct'
- const channel=['Google','Bing','DuckDuckGo'].includes(source)?'Search':['LinkedIn','Social'].includes(source)?'Social':source==='GitHub'?'Referral':source
+ const channel=channelFor(source)
+ const allowed=(header,list)=>list.includes(request.headers.get(header))?request.headers.get(header):'other'
  const browser=/Edg/.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Other'
  const system=/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iOS':/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'Other'
  const device=/iPad|Tablet|Android(?!.*Mobile)/.test(ua)?'Tablet':/Mobile|iPhone/.test(ua)?'Mobile':'Desktop'
  const w=Number(request.headers.get('x-width'))
  const width=!(w>0)?'Unknown':w<480?'Under 480 px':w<768?'480–767 px':w<1200?'768–1199 px':w<1920?'1200–1919 px':'1920 px and up'
  const country=request.cf?.country
- return [channel,device,source,browser,system,width,/^[A-Z]{2}$/.test(country)?country:'Other']
+ return [channel,device,source,browser,system,width,/^[A-Z]{2}$/.test(country)?country:'Other',
+  request.headers.get('x-medium')?allowed('x-medium',media):'Untagged',
+  request.headers.get('x-campaign')?allowed('x-campaign',campaigns):'Untagged',
+  allowed('x-referrer',hosts)==='other'?'Unknown or internal':allowed('x-referrer',hosts),request.headers.get('x-page')]
 }
 
 async function record(request,db,url){
@@ -50,16 +54,21 @@ async function record(request,db,url){
    db.prepare("DELETE FROM traffic WHERE kind='active' AND hour<?").bind(String(minute-5))])
   return ok()
  }
+ const origin=request.headers.get('x-source')
+ const source=sources.includes(origin)?origin:'Other'
  if(kind==='engagement'){
   const seconds=Number(request.headers.get('x-seconds'))
   if(!Number.isInteger(seconds)||seconds<1||seconds>3600)return fail(400)
-  await increment.bind(hour,kind,'visible',seconds,Number(request.headers.get('x-sample')==='1')).run()
+  const sample=Number(request.headers.get('x-sample')==='1')
+  await db.batch([increment.bind(hour,kind,'visible',seconds,sample),increment.bind(hour,'sourceTime',source,seconds,sample)])
   return ok()
  }
  if(kind==='click'||kind==='certificate'){
   const label=request.headers.get('x-label')
-  if(kind==='certificate'?!certificates.has(label):!['GitHub','Résumé','Contact','Copy email','Email'].includes(label))return fail(400)
-  await increment.bind(hour,kind,label,1,0).run()
+  if(kind==='certificate'?!certificates.has(label):!['GitHub','Résumé','Resume PDF','Contact','Copy email','Email'].includes(label))return fail(400)
+  const events=[increment.bind(hour,kind,label,1,0)]
+  if(kind==='click')events.push(increment.bind(hour,'sourceClick',source+' · '+label,1,0))
+  await db.batch(events)
   return ok()
  }
  if(kind!=='view')return fail(400)
@@ -138,7 +147,8 @@ async function report(db,url){
  const grouped=kind=>results.filter(r=>r.kind===kind).map(r=>[kind==='certificate'?certificates.get(r.label)||'Other':r.label,r.n]).sort((a,b)=>b[1]-a[1])
  const time=results.find(r=>r.kind==='engagement')
  const countries=results.filter(r=>r.kind==='country'&&r.n>=5&&r.label!=='Other').map(r=>[r.label,r.n])
- const insights={previous:[previous.visitors,previous.sessions,previous.views],before,
+ const sourceTime=results.filter(r=>r.kind==='sourceTime'&&r.samples).map(r=>[r.label,Math.round(r.n/r.samples)])
+ const insights={sourceTime,sourceClicks:grouped('sourceClick'),previous:[previous.visitors,previous.sessions,previous.views],before,
   clicks:grouped('click'),certificates:grouped('certificate'),countries,
   seconds:time?.samples?Math.round(time.n/time.samples):null}
  return {insights,startDate,endDate,totals,series:[...series.values()],paths:[...paths.values()].sort((a,b)=>b.views-a.views),channels:categories[0],devices:categories[1],audience:categories.slice(2)}
