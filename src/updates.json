@@ -10,6 +10,14 @@
   "changes": [
     {
       "date": "2026-12-22",
+      "title": "First-party visitor analytics",
+      "items": [
+        "Cloudflare Workers and D1 store aggregate counts without a visitor ID. Daily visits count returning browsers again on a new day.",
+        "Use Analytics preferences in the footer to opt out. The dashboard remains available to everyone."
+      ]
+    },
+    {
+      "date": "2026-12-22",
       "title": "Visitor analytics",
       "items": [
         "Open the visitor dashboard from the footer to explore visitors, sessions and page views by day or by hour for periods up to seven days.",

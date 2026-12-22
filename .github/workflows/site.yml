@@ -19,6 +19,5 @@ jobs:
       - run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-          PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
       - run: node scripts/test-worker.mjs
       - run: npm run bundle

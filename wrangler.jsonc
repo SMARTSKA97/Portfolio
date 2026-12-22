@@ -3,8 +3,11 @@
   "name": "portfolio",
   "compatibility_date": "2026-01-01",
   "pages_build_output_dir": "./dist",
-  "vars": {
-    "GA_PROPERTY_ID": "509355173",
-    "GA_START_DATE": "2026-12-22"
-  }
+  "d1_databases": [
+    {
+      "binding": "TRAFFIC",
+      "database_name": "portfolio-traffic",
+      "database_id": "ae541ee5-6624-44d5-a85d-3a489fca4406"
+    }
+  ]
 }

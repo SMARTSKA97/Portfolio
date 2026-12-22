@@ -4,13 +4,13 @@ if(trigger&&modal){
  const find=selector=>modal.querySelector(selector)
  const scrub=find('#scrub')
  const metrics=[...modal.querySelectorAll('[data-metric]')]
- const labels=['visitors','sessions','page views']
+ const labels=['daily visitors','sessions','page views']
  const number=n=>n.toLocaleString()
  const date=day=>new Date(day.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})+(day.includes('T')?' '+day.slice(-2)+':00':'')
  let metric=0,days=30,data,request
  fetch('/api/visitors').then(r=>r.status===200?r.json():null).then(result=>{
   if(Number.isSafeInteger(result?.total)){
-   trigger.querySelector('span').textContent=number(result.total)+' visitors'
+   trigger.querySelector('span').textContent=number(result.total)+' daily visits'
    trigger.title='Since '+result.since+' · Open visitor dashboard'
   }
  }).catch(()=>{})
@@ -115,14 +115,14 @@ if(trigger&&modal){
   const grid=element('table')
   if(table&&pages.length){
    const head=grid.createTHead().insertRow()
-   for(const title of ['Path','Title','Sessions','Views'])head.append(element('th',title))
+   for(const title of ['Path','Title','Entries','Views'])head.append(element('th',title))
    list.append(grid)
   }
   for(const page of pages.slice(0,expanded?pages.length:5)){
    const values=data.series.map(([day])=>page.trend[day.replace(/[-T]/g,'')]||0)
    const max=Math.max(...values)
    const peak=data.series[values.indexOf(max)][0]
-   const info=element('div',page.title+' · '+number(page.sessions)+' sessions · Peak '+number(max)+' views on '+date(peak))
+   const info=element('div',page.title+' · '+number(page.sessions)+' entries · Peak '+number(max)+' views on '+date(peak))
    info.hidden=true
    info.className='insight'
    const button=action(page.path,()=>{

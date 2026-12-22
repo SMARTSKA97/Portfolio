@@ -4,7 +4,7 @@
 </button>
 <dialog id="traffic" aria-labelledby="traffic-title">
  <div class="heading">
-  <div><small>SKA97 / GA4</small><h2 id="traffic-title">Site traffic</h2></div>
+  <div><small>SKA97 / First-party analytics</small><h2 id="traffic-title">Site traffic</h2></div>
   <form method="dialog"><button aria-label="Close visitor dashboard">×</button></form>
  </div>
  <div class="heading">
@@ -27,7 +27,7 @@
  <button class="retry" hidden>Try again</button>
  <div id="report" hidden>
   <div class="metrics" role="group" aria-label="Chart metric">
-   {['Visitors','Sessions','Page views'].map((label,i)=><button data-metric={i} aria-pressed={i===0?'true':'false'}>{label}<strong></strong></button>)}
+   {['Daily visitors','Sessions','Page views'].map((label,i)=><button data-metric={i} aria-pressed={i===0?'true':'false'}>{label}<strong></strong></button>)}
   </div>
   <div class="chart">
    <output for="scrub"></output>
@@ -49,7 +49,7 @@
    {['Channels','Devices','Top sources','Browsers','Systems','Screen widths','Countries'].map(label=><section><h3>{label}</h3><div></div></section>)}
   </div>
  </div>
- <p class="note">GA4 counts visitors who opt in. Reports are cached for an hour. Today’s figures may change.</p>
+ <p class="note">Daily visitors count each browser once per day, so repeat days count again. Sessions restart after 30 minutes of inactivity. Entries show where sessions began. Reports refresh within a minute.</p>
 </dialog>
 <script src="./visitors.js"></script>
 <style>
