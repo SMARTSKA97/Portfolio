@@ -3,30 +3,29 @@
  <span>Visitor dashboard</span> ↗
 </button>
 <dialog id="traffic" aria-labelledby="traffic-title">
- <div class="heading">
-  <div><small>SKA97 / Portfolio</small><h2 id="traffic-title">Visitor analytics</h2></div>
+ <div class="heading top">
+  <h2 id="traffic-title">Visitor analytics</h2>
+  <span id="active-count" title="Estimated browsers seen in the last five minutes"></span>
   <form method="dialog"><button aria-label="Close visitor dashboard">×</button></form>
  </div>
- <div class="heading">
-  <div id="lifetime" hidden>
-   <small>All time</small>
-   <span><b id="all-visits"></b> visits</span>
-   <span><b id="all-sessions"></b> sessions</span>
-   <span><b id="all-views"></b> views</span>
-  </div>
-  <div role="tablist" aria-label="Traffic reports">
-   <button role="tab" id="overview-tab" aria-controls="overview" aria-selected="true">Site traffic</button>
-   <button role="tab" id="audience-tab" aria-controls="audience" aria-selected="false" tabindex="-1">Analytics</button>
-  </div>
-  <span id="active-count" title="Estimated browsers seen in the last five minutes"></span>
-  <span id="freshness"></span>
+ <div role="tablist" aria-label="Traffic reports">
+  <button role="tab" id="overview-tab" aria-controls="overview" aria-selected="true" tabindex="0">Overview</button>
+  <button role="tab" id="activity-tab" aria-controls="activity" aria-selected="false" tabindex="-1">Activity</button>
+  <button role="tab" id="page-panel-tab" aria-controls="page-panel" aria-selected="false" tabindex="-1">Pages</button>
+  <button role="tab" id="audience-tab" aria-controls="audience" aria-selected="false" tabindex="-1">Audience</button>
+  <button role="tab" id="actions-tab" aria-controls="actions" aria-selected="false" tabindex="-1">Engagement</button>
+  <button role="tab" id="awards-panel-tab" aria-controls="awards-panel" aria-selected="false" tabindex="-1">Milestones</button>
  </div>
- <div class="heading">
+ <div id="tools">
+  <button id="range-btn" popovertarget="period-options"><span id="period">Last 30 days</span> ▾</button>
+  <span id="freshness"></span><button popovertarget="guide" aria-label="About these numbers">?</button>
+  <button id="export-traffic" aria-label="Download CSV" hidden>CSV ↓</button>
+ </div>
+ <div id="period-options" popover>
+  <div class="heading"><h3>Reporting period</h3><button popovertarget="period-options" aria-label="Close dates">×</button></div>
   <div class="ranges" role="group" aria-label="Reporting period">
    {[1,7,30,90,180,365].map(days=><button data-days={days} aria-pressed={days===30?'true':'false'}>{days===1?'Today':days+' days'}</button>)}
   </div>
-  <span id="period"></span>
- </div>
  <form id="dates">
   <button type="button" data-shift="-1" aria-label="Previous period">←</button>
   <input type="date" required aria-label="Start date"/>
@@ -37,6 +36,8 @@
   <button type="button" data-current="week">This week</button>
   <button type="button" data-current="month">This month</button>
  </form>
+ </div>
+ <div class="report-body">
  <p role="status"></p>
  <button class="retry" hidden>Try again</button>
  <div id="report" hidden>
@@ -58,40 +59,39 @@
    <article><h3>Average session time</h3><strong id="session-time"></strong><span id="timed-sessions"></span></article>
    <article><h3>Average visible time</h3><strong id="engaged"></strong><span>Per measured page</span></article>
   </div>
-  <section class="calendar-panel" id="view-track" hidden>
-   <h3>All-time page views</h3>
-   <strong id="goal"></strong>
-   <div id="view-goal" role="progressbar" aria-label="Views toward next milestone" aria-valuemin="0"><i></i></div>
-   <small id="remaining"></small>
-   <div id="unlocked" role="status"></div>
-   <details id="history"><summary>Milestone history</summary><ol id="badges"></ol></details>
-  </section>
-  <p class="note">Time estimates use visible tabs and exclude hidden time. Idle tabs and overlapping windows can inflate them. Open a page row for its average.</p>
-  <div class="calendar-panel">
+  </div>
+<div id="activity" role="tabpanel" aria-labelledby="activity-tab" hidden>  <div class="calendar-panel">
    <h3>Activity by day</h3><output id="heat-value"></output>
    <div class="heat-scroll"><div id="heat"></div></div>
    <span>Monday to Sunday · Select a day for hourly traffic</span>
   </div>
-  <div class="heading paths">
+</div>
+<div id="page-panel" role="tabpanel" aria-labelledby="page-panel-tab" hidden>  <div class="heading paths">
    <h3>Pages</h3>
    <input type="search" placeholder="Filter paths or titles" aria-label="Filter paths or titles"/>
    <button id="mode" aria-pressed="false">Table view</button>
   </div>
   <div id="pages"></div>
-  <button id="more-pages">Show more</button>
+  <div class="pager"><button id="prev-pages">← Back</button><span id="page-count"></span><button id="more-pages">Next →</button></div>
   </div>
-  <div id="audience" role="tabpanel" aria-labelledby="audience-tab" hidden>
-  <div class="journey">
-   <small>Session funnel</small><h3>From a project to contact</h3>
-   <div id="journey-steps"></div>
-   <p>Each step counts once per session, in order. A contact page view doesn’t confirm a message was sent. Steps are grouped by the time they happened.</p>
-  </div>
+<div id="audience" role="tabpanel" aria-labelledby="audience-tab" hidden><select aria-label="Audience report" class="switch"></select>
   <div class="geo">
    <div><h3>Sessions by country</h3><output id="place"></output>
     <svg id="world" viewBox="0 0 1080 430" aria-label="World map of sessions" role="img"></svg>
     <small>Map · Natural Earth</small>
    </div>
-   <div><h3>Devices</h3><div id="ring"><strong></strong></div><div id="legend"></div></div>
+   <div><h3>Device mix</h3><div id="ring"><strong></strong></div><div id="legend"></div></div>
+  </div>
+  <p class="note">Sessions by category · Select a row for its share. Countries with fewer than five sessions are grouped.</p>
+  <div class="breakdowns">
+   {['Channels','Devices','Top sources','Browsers','Systems','Screen widths','Countries','UTM medium','Campaigns','Referring domains','Landing pages'].map(label=><section><h3>{label}</h3><div></div></section>)}
+  </div>
+ </div>
+<div id="actions" role="tabpanel" aria-labelledby="actions-tab" hidden><select aria-label="Engagement report" class="switch"></select>
+  <div class="journey">
+   <small>Session funnel</small><h3>From a project to contact</h3>
+   <div id="journey-steps"></div>
+   <p>Each step counts once per session, in order. A contact page view doesn’t confirm a message was sent. Steps are grouped by the time they happened.</p>
   </div>
   <div class="highlights">
    <section><h3>Project views</h3><div id="project-ranks"></div></section>
@@ -102,14 +102,30 @@
    <section><h3>Clicks by source</h3><div id="source-clicks"></div></section>
    <section><h3>Average visible time by source</h3><div id="source-time"></div></section>
   </div>
-  <p class="note">Sessions by category · Select a row for its share. Countries with fewer than five sessions are grouped.</p>
-  <div class="breakdowns">
-   {['Channels','Devices','Top sources','Browsers','Systems','Screen widths','Countries','UTM medium','Campaigns','Referring domains','Landing pages'].map(label=><section><h3>{label}</h3><div></div></section>)}
+ </div>
+ </div>
+<div id="awards-panel" role="tabpanel" aria-labelledby="awards-panel-tab" hidden>  <div id="lifetime" hidden>
+   <small>All time</small>
+   <span><b id="all-visits"></b> visits</span>
+   <span><b id="all-sessions"></b> sessions</span>
+   <span><b id="all-views"></b> views</span>
   </div>
+  <section class="calendar-panel" id="view-track" hidden>
+   <h3>All-time page views</h3>
+   <strong id="goal"></strong>
+   <div id="view-goal" role="progressbar" aria-label="Views toward next milestone" aria-valuemin="0"><i></i></div>
+   <small id="remaining"></small>
+   <div id="unlocked" role="status"></div>
+   <div id="history"><h3>Milestone history</h3><ol id="badges"></ol></div>
+  </section>
+  <p id="waiting">Waiting for lifetime totals…</p>
  </div>
  </div>
- <button id="export-traffic" hidden>Download CSV ↓</button>
+ <div id="guide" popover>
+ <div class="heading"><h3>About these numbers</h3><button popovertarget="guide" aria-label="Close guide">×</button></div>
+  <p class="note">Time estimates use visible tabs and exclude hidden time. Idle tabs and overlapping windows can inflate them. Open a page row for its average.</p>
  <p class="note">All-time totals keep growing across dates and sessions. Visits count a browser once per day. Returning on another day adds a visit. After 30 minutes of inactivity, the next page starts a new session.</p>
+ </div>
 </dialog>
 <script src="./visitors.js"></script>
 <style>
@@ -181,11 +197,11 @@ output{font:13px monospace;color:var(--ink)}
 #view-goal i{display:block;background:var(--accent);width:0;height:100%;border-radius:inherit}
 #view-track{margin-bottom:18px}
 #view-track h3{margin-top:0}
-#view-track summary{cursor:pointer;padding-top:14px}
+
 #badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;padding:0;list-style:none}
-#badges li{border-left:2px solid var(--accent);padding-left:12px;text-align:left}
-#badges small{display:block;color:var(--muted)}
-#unlocked,#badges b{color:var(--accent)}
+#badges :global(li){border-left:2px solid var(--accent);padding-left:12px;text-align:left}
+#badges :global(small){display:block;color:var(--muted)}
+#unlocked,#badges :global(b){color:var(--accent)}
 @media(prefers-reduced-motion:no-preference){
  #view-goal i{transition:width .65s ease-out}
  #traffic[open] #view-goal i{animation:fillViews .7s ease-out;transform-origin:left}
@@ -217,4 +233,73 @@ output{font:13px monospace;color:var(--ink)}
 #journey-steps :global(div){display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;margin:6px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent) var(--ratio),transparent 0)}
 #traffic .insight-grid{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
 
+#traffic[open]{display:flex;flex-direction:column;height:min(720px,94dvh);max-height:96dvh;overflow:hidden;padding:clamp(12px,2vw,22px);gap:10px}
+#traffic .top{margin:0;flex-wrap:nowrap}
+#traffic h2{font-size:clamp(18px,3vw,26px)}
+#active-count{margin-left:auto;color:var(--accent);font:12px monospace}
+#traffic .top button{padding:5px 10px}
+#traffic [role=tablist]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:color-mix(in srgb,var(--line) 30%,transparent);border:0;padding:4px;border-radius:12px;gap:2px}
+#traffic [role=tab]{padding:10px 0;border:0;border-radius:9px;font-size:13px}
+#traffic [role=tab][aria-selected=true]{background:var(--accent);color:var(--bg)}
+#tools,.pager{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#traffic #tools button,.switch,#traffic .pager button{margin:0;padding:7px 10px;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px}
+#traffic #range-btn{margin-right:auto}
+#freshness,#compare{color:var(--muted);font-size:12px}
+#traffic [popover]{margin:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:18px;border-radius:15px;width:min(92vw,630px);max-height:85dvh}
+#traffic [popover]::backdrop{background:#0007}
+#traffic [popover] .heading,#traffic [popover] h3{margin:0}
+#traffic .report-body{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1}
+#traffic [role=status]:empty{display:none}
+#traffic #compare{margin:5px 0}
+#traffic .chart{margin:10px 0}
+#traffic #report{height:100%}
+#traffic #report:has(#overview[hidden]){height:auto}
+#traffic #overview{display:flex;flex-direction:column;height:100%}
+#traffic .chart{display:flex;flex-direction:column;flex:1}
+#traffic .plot{height:auto;min-height:55px;flex:1;margin:5px 0}
+#traffic .report-body:has(#awards-panel:not([hidden]))>p,#traffic .report-body:has(#awards-panel:not([hidden]))>.retry{display:none}
+#traffic .journey{margin:10px 0;padding:12px}
+#traffic .journey p{margin-top:8px;font-size:12px}
+#traffic #journey-steps :global(div){padding:6px 8px;font-size:13px}
+#traffic .journey h3{margin:4px 0}
+#traffic .journey small{display:none}
+#traffic .report-body :global(.rank-nav){display:flex;justify-content:space-between;align-items:center}
+@media(max-height:700px){
+ #traffic .chart{margin:3px 0}
+ #traffic #compare{font-size:10px;margin:2px 0}
+ #traffic .metrics strong,#traffic .insight-grid strong{line-height:1.15}
+ #traffic .insight-grid article,#traffic .metrics button{line-height:1.25}
+ #traffic .journey{line-height:1.35}
+ #traffic #ring{width:105px}
+}
+#traffic .insight-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:6px}
+#traffic .insight-grid article{grid-column:auto;padding:10px}
+#traffic .insight-grid h3{margin-bottom:4px}
+#traffic strong{font-size:clamp(18px,3vw,26px)}
+#traffic .geo,#traffic .highlights,#traffic .breakdowns{display:block;margin:10px 0}
+#traffic #world{max-height:28dvh;margin:0}
+#traffic .switch{width:100%;font-weight:600;cursor:pointer}
+#traffic .note{margin:8px 0;padding-top:6px}
+#traffic .paths{margin:0;flex-wrap:nowrap}
+#traffic .paths input{flex:1}
+#traffic #history{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+#traffic #badges{margin:0;padding:0}
+#traffic #badges :global(li){display:grid;gap:4px;margin:0;background:color-mix(in srgb,var(--accent) 5%,transparent);padding:10px;border-radius:6px}
+#traffic #badges :global(small){letter-spacing:0}
+#traffic .pager button:disabled{opacity:.4}
+@media(max-width:740px){
+ #traffic[open]{width:98vw;max-width:98vw;gap:7px;padding:10px}
+ #traffic [role=tablist]{grid-template-columns:repeat(3,1fr)}
+ #traffic [role=tab]{font-size:12px;padding:8px 0}
+ #traffic .metrics button,#traffic .insight-grid article{padding:6px}
+ #traffic .insight-grid h3,#traffic .insight-grid span,#traffic .axis{font-size:11px}
+ #traffic .insight-grid strong{font-size:16px}
+ #traffic .paths h3,#freshness{display:none}
+ #traffic #tools button{padding:6px;font-size:12px}
+ #traffic #lifetime{gap:8px;padding:8px 0}
+ #lifetime small{display:none}
+ #active-count{font-size:10px}
+ #traffic #badges{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:480px){#traffic[open]{display:block;overflow:auto}}
 </style>

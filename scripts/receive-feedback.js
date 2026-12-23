@@ -16,6 +16,12 @@ export async function receiveFeedback(request,db,sections){
  if(!db)return reply(503)
  // Create the private inbox on the first submission without touching traffic history.
  try{
+  if(db.postgres){
+   const inserted=await db.prepare(`INSERT INTO feedback(page,topic,rating,message)
+    SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM feedback WHERE created_at >=
+     (now() AT TIME ZONE 'UTC') - interval '1 minute')<20`).bind(data.page,data.topic,data.rating||null,message).run()
+   return reply(inserted.meta.changes?201:429)
+  }
   const insert=db.prepare(`INSERT INTO feedback(page,topic,rating,message)
    SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM feedback WHERE created_at >= datetime('now','-1 minute'))<20`)
   const result=await db.batch([

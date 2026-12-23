@@ -1,3 +1,4 @@
+import {portfolioDb} from './scripts/neon.js'
 import {receiveFeedback} from './scripts/receive-feedback.js'
 import {campaigns,media,hosts,sources,channelFor} from './src/attribution.js'
 import {certificates} from './scripts/traffic-labels.js'
@@ -51,7 +52,7 @@ async function record(request,db,url){
  const first=Number(request.headers.get('x-first')==='1')
  const session=Number(request.headers.get('x-session')==='1')
  const increment=db.prepare(`INSERT INTO traffic(hour,kind,label,hits,starts,browsers) VALUES(?,?,?,1,?,?)
- ON CONFLICT(kind,hour,label) DO UPDATE SET hits=hits+1,starts=starts+excluded.starts,browsers=browsers+excluded.browsers`)
+ ON CONFLICT(kind,hour,label) DO UPDATE SET hits=traffic.hits+1,starts=traffic.starts+excluded.starts,browsers=traffic.browsers+excluded.browsers`)
  const kind=request.headers.get('x-portfolio')
  if(kind==='active'){
   const minute=Math.floor(Date.now()/60000)
@@ -79,7 +80,7 @@ async function record(request,db,url){
   return ok()
  }
  if(kind!=='view')return fail(400)
- // Seed once from existing hourly history, then update both counters in the same D1 batch.
+ // Seed once from existing hourly history, then update both counters in the same transaction.
  const seed=db.prepare(`INSERT INTO traffic(hour,kind,label,hits,starts,browsers)
  SELECT 'all','lifetime','site',
  (SELECT COALESCE(SUM(hits),0) FROM traffic WHERE kind='page'),
@@ -182,6 +183,13 @@ import {owner} from './scripts/owner.js'
 export default {
  async fetch(request,env,ctx){
   const url=new URL(request.url)
+  if(['/api/visitors','/api/feedback','/api/owner'].includes(url.pathname)){
+   if(env.ANALYTICS_PAUSED==='1'&&request.method!=='GET')return fail(503)
+   if(env.ANALYTICS_DB==='neon'){
+    try{env={...env,TRAFFIC:portfolioDb(env.NEON_DATABASE_URL)}}
+    catch{return fail(503)}
+   }else if(env.ANALYTICS_DB&&env.ANALYTICS_DB!=='d1')return fail(503)
+  }
   if(url.pathname==='/api/owner')return owner(request,env)
   if(url.pathname==='/api/feedback')return receiveFeedback(request,env.TRAFFIC,sections)
   if(url.pathname!=='/api/visitors')return env.ASSETS.fetch(request)

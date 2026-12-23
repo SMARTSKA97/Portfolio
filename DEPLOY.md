@@ -1,5 +1,7 @@
 # Cloudflare Pages deployment
 
+For the optional Neon backend, see [the database cutover guide](neon/README.md). D1 stays active until explicitly switched.
+
 The Git-connected Pages project builds from the repository root with npm run build and serves dist. Use Node 24 and set SITE_URL to the public HTTPS origin. Pages deploys automatically after a push. Leave the separate Workers deploy command out of the Pages build.
 
 The Pages function at functions/api/visitors.js reuses the visitor endpoint. Connect D1 before deploying the dashboard.

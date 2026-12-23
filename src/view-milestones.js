@@ -40,7 +40,7 @@ export function setupMilestones(find){
    list.prepend(item)
   })
  }
- history.ontoggle=()=>{if(history.open)timeline()}
+ history.addEventListener('show-history',timeline)
  return views=>{
   if(views===last)return
   const {goals,next}=milestones(views)
@@ -53,13 +53,14 @@ export function setupMilestones(find){
   }
   last=views
   earned=goals
+  find('#waiting').hidden=true
   find('#view-track').hidden=false
   find('#goal').textContent=number(views)+' / '+number(next)
   bar.setAttribute('aria-valuemax',String(next))
   bar.setAttribute('aria-valuenow',String(views))
   bar.querySelector('i').style.width=100*views/next+'%'
   find('#remaining').textContent=Math.floor(100*views/next)+'% · '+number(next-views)+' more to go'
-  history.querySelector('summary').textContent='Milestone history · '+goals.length+' earned'
-  if(changed&&history.open)timeline()
+  history.querySelector('h3').textContent='Milestone history · '+goals.length+' earned'
+  if(changed&&!find("#awards-panel").hidden)timeline()
  }
 }

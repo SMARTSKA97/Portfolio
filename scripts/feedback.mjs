@@ -9,9 +9,16 @@ if(action==='new'||action==='all'){
 }else if(['reviewed','resolved','reopen'].includes(action)&&/^[1-9][0-9]*$/.test(id)){
  sql="UPDATE feedback SET status='"+(action==='reopen'?'new':action)+"' WHERE id="+id
 }else throw Error('Use new, all, summary, reviewed ID, resolved ID or reopen ID.')
+let response
+if(process.env.ANALYTICS_DB==='neon'){
+ const {portfolioDb}=await import('./neon.js')
+ response=await portfolioDb(process.env.NEON_DATABASE_URL).prepare(sql).run()
+}else{
+if(process.env.ANALYTICS_DB&&process.env.ANALYTICS_DB!=='d1')throw Error('Invalid database selection')
 const result=execFileSync(process.execPath,['node_modules/wrangler/bin/wrangler.js','d1','execute','TRAFFIC','--remote','--json','--command',sql],{encoding:'utf8'})
-const [response]=JSON.parse(result)
+response=JSON.parse(result)[0]
 if(!response.success)throw Error('Feedback query failed')
+}
 if(action==='summary')console.table(response.results)
 else if(action==='all'||action==='new'){
  if(!response.results.length)console.log('No matching feedback.')

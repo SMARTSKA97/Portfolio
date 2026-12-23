@@ -25,7 +25,7 @@ export async function inbox(request,db){
  const states=['new','reviewed','resolved']
  if(!data||!['all',...states].includes(data.filter)||!Number.isSafeInteger(data.offset)||data.offset<0)return reply(400)
  try{
-  if(!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='feedback'").first())return reply(200,{rows:[],counts:[]})
+  if(!db.postgres&&!await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='feedback'").first())return reply(200,{rows:[],counts:[]})
   if(data.id!==undefined){
    if(!Number.isSafeInteger(data.id)||data.id<1||!states.includes(data.status))return reply(400)
    await db.prepare('UPDATE feedback SET status=? WHERE id=?').bind(data.status,data.id).run()

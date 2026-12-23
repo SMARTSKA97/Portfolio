@@ -12,20 +12,34 @@ if(trigger&&modal){
  const date=day=>new Date(day.slice(0,10)+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})+(day.includes('T')?' '+day.slice(-2)+':00':'')
  let metric=0,days=30,data,request
  const tabs=[...modal.querySelectorAll('[role=tab]')]
+ for(const [id,selector] of [['audience','.geo>div,.breakdowns section'],['actions','.journey,.highlights section']]){
+  const panel=find('#'+id),menu=panel.querySelector('select')
+  const blocks=[...panel.querySelectorAll(selector)]
+  blocks.forEach((block,i)=>menu.add(new Option(block.querySelector('h3').textContent,i)))
+  menu.onchange=()=>{
+   blocks.forEach((block,i)=>block.hidden=i!==menu.selectedIndex)
+   for(const group of panel.querySelectorAll('.geo,.highlights,.breakdowns'))group.hidden=![...group.children].some(child=>!child.hidden)
+  }
+  menu.onchange()
+ }
  function selectTab(active){
+  const awards=active.id==='awards-panel-tab'
+  find('#tools').hidden=awards
+  find('.report-body').scrollTop=0
   for(const tab of tabs){
    const selected=tab===active
    tab.tabIndex=selected?0:-1
    tab.setAttribute('aria-selected',String(selected))
    find('#'+tab.getAttribute('aria-controls')).hidden=!selected
   }
+  if(awards)find('#history').dispatchEvent(new Event('show-history'))
  }
  tabs.forEach((tab,i)=>{
   tab.onclick=()=>selectTab(tab)
   tab.onkeydown=e=>{
    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
    e.preventDefault()
-   const next=tabs[e.key==='Home'?0:e.key==='End'?1:1-i]
+   const next=tabs[e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length]
    selectTab(next)
    next.focus()
   }
@@ -130,11 +144,12 @@ if(trigger&&modal){
   b.onclick=handler
   return b
  }
- function ranks(box,rows,all=false,unit='sessions'){
+ function ranks(box,rows,all=false,unit='sessions',offset=0){
   box.replaceChildren()
   const total=rows.reduce((sum,r)=>sum+r[1],0)
   if(!total){box.textContent='No '+unit+' reported';return}
-  rows.slice(0,all?rows.length:5).forEach(([label,n],i)=>{
+  rows.slice(offset,offset+5).forEach(([label,n],index)=>{
+   const i=index+offset
    const share=(100*n/total).toFixed(1)+'%'
    const info=element('div',number(n)+' of '+number(total)+' '+unit+' · Rank '+(i+1)+' of '+rows.length)
    info.className='insight'
@@ -149,25 +164,39 @@ if(trigger&&modal){
    button.append(element('small',share),element('span',label),element('b',number(n)))
    box.append(button,info)
   })
-  if(rows.length>5)box.append(action(all?'Show less':'Show more',()=>ranks(box,rows,!all,unit)))
+  if(rows.length>5){
+   const nav=element('div')
+   nav.className='rank-nav'
+   const back=action('← Back',()=>ranks(box,rows,false,unit,offset-5))
+   const next=action('Next →',()=>ranks(box,rows,false,unit,offset+5))
+   back.disabled=!offset
+   next.disabled=offset+5>=rows.length
+   nav.append(back,element('span',(offset/5+1)+' / '+Math.ceil(rows.length/5)),next)
+   box.append(nav)
+  }
  }
  const filter=find('.paths input'),mode=find('#mode'),more=find('#more-pages')
- let table=false,expanded=false
+ let table=false,pageIndex=0
  function renderPages(){
   const list=find('#pages')
   list.replaceChildren()
   const q=filter.value.trim().toLowerCase()
   const pages=data.paths.filter(p=>(p.path+' '+p.title).toLowerCase().includes(q))
   if(!pages.length)list.textContent='No matching pages'
-  more.hidden=pages.length<=5
-  more.textContent=expanded?'Show less':'Show more'
+  const size=modal.clientHeight<610||modal.clientWidth<540?3:5
+  const count=Math.max(1,Math.ceil(pages.length/size))
+  pageIndex=Math.min(pageIndex,count-1)
+  find('.pager').hidden=count===1
+  find('#prev-pages').disabled=pageIndex===0
+  more.disabled=pageIndex===count-1
+  find('#page-count').textContent=(pageIndex+1)+' / '+count
   const grid=element('table')
   if(table&&pages.length){
    const head=grid.createTHead().insertRow()
    for(const title of ['Path','Title','Entries','Views'])head.append(element('th',title))
    list.append(grid)
   }
-  for(const page of pages.slice(0,expanded?pages.length:5)){
+  for(const page of pages.slice(pageIndex*size,(pageIndex+1)*size)){
    const values=data.series.map(([day])=>page.trend[day.replace(/[-T]/g,'')]||0)
    const max=Math.max(...values)
    const peak=data.series[values.indexOf(max)][0]
@@ -206,9 +235,10 @@ if(trigger&&modal){
    }
   }
  }
- filter.oninput=()=>{expanded=false;renderPages()}
+ filter.oninput=()=>{pageIndex=0;renderPages()}
  mode.onclick=()=>{table=!table;mode.setAttribute('aria-pressed',String(table));renderPages()}
- more.onclick=()=>{expanded=!expanded;renderPages()}
+ more.onclick=()=>{pageIndex++;renderPages()}
+ find("#prev-pages").onclick=()=>{pageIndex--;renderPages()}
  const [from,to]=modal.querySelectorAll('#dates input')
  const iso=t=>new Date(t).toISOString().slice(0,10)
  let today=iso(Date.now()+330*60000)
@@ -244,6 +274,7 @@ if(trigger&&modal){
   custom(btn.dataset.current==='week'?iso(+d-((d.getUTCDay()+6)%7)*dayMs):today.slice(0,8)+'01',today)
  })
  async function load(quiet=false){
+  if(!quiet)find('#period-options').hidePopover()
   if(days){from.value=iso(Date.parse(today)-(days-1)*dayMs);to.value=today}
   query=days?'days='+days:'from='+from.value+'&to='+to.value
   hourly.disabled=Date.parse(to.value)-Date.parse(from.value)>=7*dayMs
@@ -258,7 +289,7 @@ if(trigger&&modal){
    status.textContent='Loading traffic…'
    find('#export-traffic').hidden=true
    find('#report').hidden=true
-   find('#period').textContent=''
+   find('#period').textContent=date(from.value)+' – '+date(to.value)+' · IST'
    find('#freshness').textContent=''
   }
   find('.retry').hidden=true
@@ -293,7 +324,7 @@ if(trigger&&modal){
   days=Number(btn.dataset.days)
   load()
  })
- trigger.onclick=()=>{modal.showModal();load()}
+ trigger.onclick=()=>{modal.showModal();sync(true);load()}
  modal.onclose=()=>request?.abort()
  find('.retry').onclick=()=>load()
  document.addEventListener('traffic-recorded',()=>sync(true))

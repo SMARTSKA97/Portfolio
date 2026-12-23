@@ -43,7 +43,7 @@ async function map(data,find){
    path.onpointerenter=path.onclick=show
    svg.append(path)
   }
- }catch{geography=null;out.textContent='Map unavailable · See country list below'}
+ }catch{geography=null;out.textContent='Map unavailable · Select Countries'}
 }
 
 export function renderInsights(data,{find,ranks,element,action,number,custom,hourly}){
@@ -81,7 +81,7 @@ export function renderInsights(data,{find,ranks,element,action,number,custom,hou
   const b=action('',()=>{
    hourly.setAttribute('aria-pressed','true')
    custom(day,day)
-   find('#dates').scrollIntoView({block:'nearest'})
+   find('#overview-tab').click();find('#overview-tab').focus()
   })
   b.setAttribute('aria-label',day+' · '+n+' views, show hourly')
   b.onfocus=b.onpointerenter=()=>show(day,n)

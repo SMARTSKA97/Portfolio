@@ -20,4 +20,5 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
       - run: node scripts/test-worker.mjs
+      - run: node scripts/test-neon.mjs
       - run: npm run bundle
