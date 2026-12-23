@@ -10,10 +10,10 @@
   "changes": [
     {
       "date": "2026-12-23",
-      "title": "Preparing visitor analytics for Neon",
+      "title": "Visitor analytics moved to Neon",
       "items": [
         "I restored a Cloudflare D1 backup locally and confirmed that the hourly page views added up to the lifetime total.",
-        "I tested the PostgreSQL migration locally, including safeguards against importing the same records twice. The live dashboard still uses D1."
+        "I tested the PostgreSQL migration locally, including safeguards against importing the same records twice. I moved the dashboard to Neon and verified that new page views counted there while the D1 backup stayed unchanged."
       ]
     },
     {
