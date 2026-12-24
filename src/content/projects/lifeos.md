@@ -1,6 +1,8 @@
 ---
-flow: ["Sign in", "Choose application", "Route request", "Open workspace"]
+flow: ["Sign in via LifeOS SSO", "Select pillar app", "Route to independent API", "Share feedback & changelog"]
 title: LifeOS
+role: Full-stack developer
+status: Active development
 summary: A shared identity and feedback portal for personal applications that keep their own databases and release schedules.
 highlight: ["Independent releases", "Finance and health tools can follow different release schedules.", "The design gives each application its own database and connects accounts through single sign-on."]
 category: Productivity
@@ -10,16 +12,19 @@ tags: [Angular, .NET Core, PostgreSQL, Flyway, Single sign-on, Feedback]
 ---
 ## One account across separate applications
 
-I want to move between finance, training and other personal tools without managing a separate identity in each one. LifeOS supplies a common sign-in and portal. A shared account gives users a starting point while each application owns its domain records.
+LifeOS brings distinct pillars of personal improvement—finance (**FinPlanner**, live), health (**HealthOS**, upcoming), focus and habits—into one calm workspace. Each domain application is **independently deployed** with its own database and release cycle, while LifeOS SSO connects them behind a single account.
+
+## Repository and architecture
+
+- **`api/`** — **.NET 10** Clean Architecture IdP and Hub API (`Domain`, `Application`, `Infrastructure`, `Presentation`, plus unit/integration tests) handling OIDC clients, allowed app config keys, rate limiting, Brevo email and admin bootstrapping.
+- **`ui/`** — **Angular 20** (zoneless, standalone, `OnPush`) portal covering authentication, settings vault, shared feedback hub, DB-backed blog and admin console.
+- **`db/`** — PostgreSQL bootstrap (`init.sql`) and versioned **Flyway** SQL migrations (`V1`–`V7`).
+- **`.github/` & `compose.yaml`** — GitHub Actions CI/CD, Dependabot and local Docker Compose for PostgreSQL, caching and Flyway migrations.
 
 ## Where a request belongs
 
-A budget adjustment belongs in FinPlanner. A suggestion about how the budget screen works belongs in the shared feedback hub. Keeping those responsibilities distinct lets me change the finance application without having to release the portal at the same time.
+A budget adjustment belongs in FinPlanner. A feature suggestion about how the budget screen works belongs in the shared feedback hub. Keeping domain data separate from identity and feedback lets me ship changes to FinPlanner without redeploying the portal.
 
-## Following an idea through to release
+## Following an idea to release
 
-The portal brings together settings, feedback, articles and administration. Administrators can review submissions and publish updates. A timeline gives people a way to follow work beyond the day they submitted an idea.
-
-## How it fits together
-
-The Angular portal talks to a .NET identity and hub API organised into domain, application, infrastructure and presentation layers. The hub has its own PostgreSQL schema and versioned Flyway migrations. Integrations can arrive independently as each connected application adopts the shared account.
+An admin account is bootstrapped once via `LifeOS__AdminBootstrapKey` (only active when no admin exists). From `/admin`, I can triage feedback submissions, publish DB-backed blog posts and manage updates so users can follow an idea from submission through release.

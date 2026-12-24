@@ -21,37 +21,31 @@ repos:
 ---
 ## What can I spend today?
 
-The dashboard brings together credit cards, EMIs, shared expenses, budgets and recurring transactions. I built it to answer a question that a bank balance alone can’t answer. How much cash is left after commitments?
+The dashboard brings together credit cards, debit cards, EMIs, investments (including EPF passbook breakdowns), insurance, goals, shared expenses, budgets and recurring transactions. I built it to answer a question that a bank balance alone cannot answer: how much cash is actually left after commitments?
 
-## One liability, two signs
+## Sign conventions and calendar rules
 
-Suppose I have ₹10,000 in cash and owe ₹2,000 on a card. The dashboard shows the liability as −₹2,000. Subtracting that signed balance again would tell me I could spend ₹12,000.
+- **One liability, two signs**: if I have ₹10,000 in cash and owe ₹2,000 on a card, the UI displays −₹2,000 while calculations keep the amount owed positive (`10000 - 2000 = ₹8,000`), avoiding double-negation bugs.
+- **Five Mondays in a month**: a weekly expense of ₹500 costs ₹2,000 or ₹2,500 depending on the calendar. The recurring calculator counts matching weekdays between active start and end dates.
+- **Month-end anchors**: a payment due on 31 January falls on 28 February and returns to 31 March by referencing the original start date.
+- **Held balances**: accounts marked as held for someone else stay visible on their account cards while being excluded from personal totals.
 
-I keep the amount owed positive for the calculation. ₹10,000 minus ₹2,000 leaves **₹8,000** before other commitments. Only the display uses a negative sign.
+## Settling shared bills
 
-## When a month has five Mondays
+Suppose I pay ₹900 for three people sharing dinner equally. My share is ₹300 and the other two owe me ₹300 each, but the full ₹900 has already left my account. The split calculator updates net balances only when a settlement completes, leaving pending payments out, and simplifies chains of debts to minimise transfers.
 
-A weekly expense of ₹500 can cost ₹2,000 or ₹2,500 in a month. The recurring-payment guide counts the matching weekdays between the active start and end dates. A payment that starts halfway through the month only counts from that date.
+## Architecture across two repositories
 
-## Settling a shared bill
+The **Angular 20** PWA (standalone components, `OnPush`, Signals, PrimeNG, Chart.js, XLSX/CSV import) and **.NET 10 / ASP.NET Core** Clean Architecture API (`Domain`, `Application`, `Infrastructure`, `Presentation`) live in separate repositories.
 
-Suppose I pay ₹900 for three people sharing dinner equally. My share is ₹300 and the other two people each owe me ₹300. The full ₹900 has already left my account. Until a repayment is confirmed, I still need to plan around that cash outflow.
+- **Auth & security**: ASP.NET Core Identity with Argon2id hashing, short-lived JWTs, rotating refresh tokens in PostgreSQL, TOTP 2FA, security passcode prompts and Redis-backed OTP/pending-registration TTL storage.
+- **Smart caching**: configurable in-memory session validation and per-user read caches (category hints, merchants, security status) with sliding/absolute TTLs and UTC-midnight expiry, while reserving Upstash Redis for OTP/verification flows and budget read-through caching. Checking Redis before PostgreSQL on repeated budget reads reduced repeat DB reads by about 40%.
+- **Recurring worker**: a hosted background worker replaced Hangfire, running daily at 01:00 UTC (06:30 IST) and catching up ~45 seconds after startup. Failed runs leave the due date pending for retry.
+- **Calculators & auto-categorisation**: built-in what-if calculators for investments/SIPs, cashback wallets, term/health insurance and goals, plus `CategorySuggestionService` predicting categories and merchants across Single, Bulk/Excel and Quick Add.
 
-The split calculator updates net balances when a settlement completes. Pending payments leave the balances alone. Its tests also cover a chain of debts where one person owes a second person who owes a third. Simplifying the payments can settle the group with fewer transfers.
+## Migrations, CI/CD and releases
 
-## How the pieces fit
-
-The Angular interface and .NET API live in separate repositories. PostgreSQL stores the data, Redis handles caching and Brevo delivers transactional email.
-
-I replaced Hangfire for recurring transactions with a hosted worker. It checks daily instead of hourly and catches up on startup if a run was missed. That reduces scheduled wake-ups. I haven’t benchmarked the runtime savings.
-
-## Revisiting a budget
-
-I check Redis first when someone opens a budget. On a cache miss, the API reads from PostgreSQL and stores the result in Redis for the next visit. This reduced repeated database reads by about 40%.
-
-## Keeping deployments predictable
-
-I moved from EF Core migrations to versioned SQL scripts in Flyway so I could review the deployment sequence directly in the repository. GitHub Actions runs xUnit and Cypress tests. The frontend is a progressive web app hosted on Cloudflare Pages. Render hosts the API, with Neon for PostgreSQL and Upstash for Redis.
+Versioned SQL scripts in **Flyway** own the schema (migrated in CI ahead of deploy), replacing EF Core migrations for predictable rollouts. Both repositories use Conventional Commits with automated release versioning and DB-backed release notes. GitHub Actions runs xUnit and Cypress/Playwright tests; Cloudflare Pages hosts the PWA, Render hosts the API, Neon hosts PostgreSQL, Upstash hosts Redis and Brevo delivers transactional emails.
 
 ## Lessons learnt
 

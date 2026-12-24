@@ -1,7 +1,13 @@
 ---
 title: CyclingAnalyser
+role: Solo developer
+status: Open source
 summary: A Streamlit workspace for cyclists who want to compare repeated efforts inside a recorded ride.
+flow: ["Upload ride CSV", "Confirm column map", "Detect / edit blocks", "Compare & export"]
 highlight: ["Interval analysis", "Select a stretch of a ride on the timeline to isolate an effort.", "Adjust the boundaries, name and notes in the block table before comparing intervals."]
+roadmap:
+  - Add interval quality checks for gaps, duplicate timestamps, sensor dropouts and noisy elevation.
+  - Compare rides with deeper cohort and training summaries.
 category: Fitness analytics
 repo: https://github.com/SMARTSKA97/CyclingAnalyser
 order: 8
@@ -9,16 +15,21 @@ tags: [Python, Streamlit, pandas, Plotly, Power analysis, Interval detection]
 ---
 ## From a CSV to a workout
 
-A ride average can hide the intervals I care about. I import a CSV, check which columns represent time and power, and inspect the ride on a timeline. The column mapping step lets me correct a guess before it affects every calculation downstream.
+A ride average hides the intervals that matter. CyclingAnalyser (`cycling_workout_analyzer.py`) lets me upload a ride CSV, confirm the suggested column mappings for time, power and related streams before any math runs, and inspect the full ride on an interactive Plotly timeline.
 
-## Finding the work intervals
+## Detecting and editing blocks
 
-Imagine four five-minute efforts separated by easy riding. A moment of coasting inside one effort can make it look like two separate blocks. The detector smooths the power samples, applies a wattage threshold, discards very short efforts and merges gaps within a configurable limit.
+Imagine four five-minute efforts separated by easy riding. A brief coast inside one effort can split it into two blocks. The **Detect intervals from power** step smooths the power stream, applies a wattage threshold, enforces a minimum duration and merges short gaps within a configurable limit. Candidates can replace or append to existing blocks.
 
-## Reviewing the result
+Once detected, I can select a region on the timeline, drag time-range handles to adjust a block visually, or edit names, boundaries, types and notes directly in the block table before saving edits.
 
-I can select a range on the chart or edit the boundaries directly in the block table. A name, type and note give each effort context. Saving the block layout as a template makes it possible to reuse the same workout structure on another ride.
+## Comparing efforts and zone distributions
 
-## Comparing effort
+- **Flexible metric charts**: inspect block metrics as Bar, Line, Area or Points charts.
+- **Time-series overlays**: overlay a single stream across selected blocks, aligned either to ride time or to each block's start.
+- **Zone scope**: switch to **All blocks** for a stacked block-by-zone distribution relative to FTP.
+- **Exports**: download ride and block analyses as CSV or Excel (`openpyxl`).
 
-The analysis calculates metrics for each selected block, including normalised power and time in zones relative to functional threshold power. I can compare the first effort with the last and inspect the underlying trace when the summaries differ. The choice of threshold and smoothing affects the detected blocks, so the editable boundaries are important.
+## Local persistence and portability
+
+Named analysis setups (column mappings, FTP, metrics and block templates) persist in `.cycling_analysis_setups.json`, and reusable block templates live in `.cycling_block_templates.json`. Both can be exported and imported as JSON without bundling raw ride files. Each analysed ride also updates local ride history so calendar progression can be viewed per ride, weekly average or monthly average.
