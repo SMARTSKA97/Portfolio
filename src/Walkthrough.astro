@@ -8,9 +8,9 @@ const {title,routes}=Astro.props
 <div class="walkthrough">
  <small>Interactive walkthrough</small>
  <h2>{title}</h2>
- <div class="choices" role="group" aria-label={title}>
+ {routes.length>1&&<div class="choices" role="group" aria-label={title}>
   {routes.map((route,i)=><button type="button" aria-pressed={String(i===0)}>{route.label}</button>)}
- </div>
+ </div>}
  <div aria-live="polite">
  {routes.map((route,i)=><div data-route hidden={i!==0}>
   <ol>{route.steps.map((step,j)=><li style={'--position:'+j}><small>0{j+1}</small><strong>{step}</strong></li>)}</ol>

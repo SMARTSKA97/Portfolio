@@ -25,22 +25,24 @@ const paths=Array.from({length:36},(_,i)=>Array.from({length:101},(_,j)=>{
 </div>
 
 <div class="facts">{stats.map(([value,label,url])=><a href={String(url)}><strong>{value}</strong>{label}</a>)}</div>
-<section id="work"><h2>Selected personal work</h2><Projects limit={3}/><a class="more" href="/projects">All projects →</a></section>
 <section><small>At work · NIC</small><h2>Engineering impact<span>.</span></h2>
 <p>I improved PDF rendering performance by refactoring billing queries and tuning the PDF libraries. Later, I led a team of four engineers redesigning user and module management.</p>
 <div class="outcomes">
-{[['78%','Better PDF rendering performance','/experience#level-1'],['~18%','Faster responses','/projects/work/user-management'],['~27%','More concurrent users','/projects/work/module-management']].map(([metric,label,url])=><a href={url}><strong>{metric}</strong>{label} ↗</a>)}
+{[['78%','Better PDF rendering performance','/experience#level-1'],['~18%','Faster responses','/projects/work/user-management'],['~27%','More concurrent users','/projects/work/module-management'],['4','Engineers led through redesigns','/experience#level-2']].map(([metric,label,url])=><a href={url}><strong>{metric}</strong>{label} ↗</a>)}
 </div><div class="links"><a href="/recruiter">Recruiter overview →</a><a href="/experience">Experience →</a><a href="/projects#professional">Professional projects →</a></div></section>
+<section id="work"><h2>Selected personal work</h2><Projects limit={3}/><a class="more" href="/projects">All projects →</a></section>
 <section><small>Currently</small><h2>{p.experience[0].role.split(' · ')[0]} at NIC</h2><p>{p.current.focus}</p><div class="links"><a href="/now">What I’m doing →</a><a href="/uses">My setup →</a></div></section>
 <section><small>Engineering</small><h2>Tools I work with</h2>
 {Object.entries(p.skills).map(([name,items])=><div class="skill"><strong>{name}</strong><div class="tags">{items.map(item=><a class="skill-link" href={'/uses?skill='+encodeURIComponent(item)}><b>{item}</b></a>)}</div></div>)}
 <a class="more" href="/homelab">Explore my homelab →</a></section>
 <section><small>Background</small><h2>Education and training</h2><p>I studied computer science at Acharya Prafulla Chandra College and am pursuing my MCA at IGNOU alongside my work at NIC.</p><div class="links"><a href="/education">Academic timeline →</a><a href="/certifications">Certifications →</a></div></section>
 <section><h2>Latest writing</h2><Latest limit={1}/><a class="more" href="/writing">Explore writing →</a></section>
-<section><h2>Beyond code</h2><p>{p.about}</p><a href="/beyond-code">Outside work →</a></section></Layout>
+<section><h2>Beyond code</h2><p>{p.about}</p><a href="/beyond-code">Outside work →</a></section>
+<section class="closing-cta"><small>Let’s connect</small><h2>Have an interesting problem to solve<span>?</span></h2><p>Let’s talk about software systems, self-hosted infrastructure or the next endurance challenge.</p><div class="links"><a class="cta" href="/contact">Get in touch →</a><a href={p.github}>GitHub ↗</a><a href={p.linkedin}>LinkedIn ↗</a></div></section></Layout>
 <style>
-.outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:16px;margin:28px 0}
+.outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin:28px 0}
 .outcomes a{display:grid;gap:10px;padding:22px;border-radius:16px;border:1px solid var(--line);text-decoration:none}
 .outcomes a:hover{border-color:var(--accent)}
 .outcomes strong{font-size:clamp(32px,3.5vw,54px);line-height:1.1;letter-spacing:-.06em;color:var(--accent)}
+.closing-cta{padding:clamp(28px,4vw,52px);border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%)}
 </style>

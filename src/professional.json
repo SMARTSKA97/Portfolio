@@ -36,6 +36,10 @@
         ],
         "note": "Across my billing work, I refactored the queries that supplied records and tuned jsPDF and PDFsharp. Together these changes improved PDF rendering performance by 78%."
       }
+    ],
+    "lessons": [
+      "Optimising PDF rendering starts at the database query, not just the PDF library settings.",
+      "Validating workflow preconditions early keeps downstream billing documents consistent."
     ]
   },
   {
@@ -74,6 +78,10 @@
         ],
         "note": "I worked on QR validation for PDF documents. I also integrated CDAC e-Sign for electronic signatures."
       }
+    ],
+    "lessons": [
+      "Breaking a monolithic multi-step screen into child components makes validation and maintenance much easier.",
+      "External signing integrations benefit from clear UI state transitions so users always know whether a document is verified."
     ]
   },
   {
@@ -115,6 +123,10 @@
         ],
         "note": "Versioned migration files let me follow schema changes in the order they apply across deployments."
       }
+    ],
+    "lessons": [
+      "Decoupling document storage behind MinIO and R2 keeps invoice workflows flexible across environments.",
+      "Versioned Flyway SQL migrations make multi-environment schema changes auditable and repeatable."
     ]
   },
   {
@@ -152,6 +164,10 @@
         ],
         "note": "We revised how the modules retrieve data as part of the database restructuring. The performance figures below cover the combined redesign."
       }
+    ],
+    "lessons": [
+      "Documenting API contracts up front keeps a four-person team aligned across UI and backend work.",
+      "Pairing template-driven screens with schema restructuring delivered measurable response-time and concurrency gains."
     ]
   },
   {
@@ -189,6 +205,10 @@
         ],
         "note": "I documented how the screens interact with the backend. Our team also changed the database structure and retrieval logic across both modules."
       }
+    ],
+    "lessons": [
+      "Shared UI templates speed up delivery only when workflow validation rules are clearly separated per module.",
+      "Coordinating schema changes across both management modules unlocked the combined performance improvements."
     ]
   }
 ]

@@ -12,7 +12,10 @@ export async function getStaticPaths(){
 }
 const {entry,next,previous,related}=Astro.props
 const d=entry.data
-const articles=publishedFeeds(feeds).find(f=>f.name===d.title)?.items
+const allFeeds=publishedFeeds(feeds)
+const direct=allFeeds.find(f=>f.name===d.title)?.items??[]
+const mentioned=allFeeds.filter(f=>f.name!==d.title).flatMap(f=>f.items).filter(item=>item.title.toLowerCase().includes(d.title.toLowerCase()))
+const articles=[...direct,...mentioned]
 const steps=d.flow
 const interactive=['financial-planner','healthos','cyclinganalyser','chronora','mdviewer','cubetrainer','ultra-yatra','homelab'].includes(entry.id)
 const {Content,headings}=await render(entry)

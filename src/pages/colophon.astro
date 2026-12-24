@@ -4,10 +4,10 @@ import Walkthrough from '../Walkthrough.astro'
 const routes=[
  {label:'Publish a project',steps:['Markdown','Astro build','Cloudflare','Project page'],note:'I write a project once. Astro reads its title, summary and tools to generate the gallery, project page and search entries. The build checks internal links and public metadata before deployment.'},
  {label:'Refresh training',steps:['Intervals.icu','GitHub Actions','Weekly JSON','Astro charts'],note:'A scheduled job rolls 84 complete days into twelve weeks. Only the aggregate file goes into the site. I keep the last successful version if the import fails.'},
- {label:'Count a visit',steps:['Browser','Worker','D1 counters','Visitor dashboard'],note:'The browser sends a public page label and counting flags. A Worker updates the hourly and lifetime totals together. The dashboard checks for changes every 15 seconds while visible.'}
+ {label:'Count a visit',steps:['Browser','Worker','Neon PostgreSQL','Visitor dashboard'],note:'The browser sends a public page label and counting flags. A Worker updates the hourly and lifetime totals in Neon PostgreSQL together. The dashboard checks for changes every 15 seconds while visible.'}
 ]
 ---
-<Layout title="Behind the portfolio" description="How I publish project notes, automate training reports and count visits with Astro, Cloudflare and D1.">
+<Layout title="Behind the portfolio" description="How I publish project notes, automate training reports and count visits with Astro, Cloudflare and Neon PostgreSQL.">
 <section class="record">
 <small>Colophon · ska97</small>
 <h1>Behind the portfolio<span>.</span></h1>

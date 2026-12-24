@@ -10,7 +10,10 @@ const flows:Record<string,string[][]>={
 ---
 {id==='financial-planner'&&<Walkthrough title="Opening a budget" routes={[
  {label:'Cache hit',steps:['Open budget','.NET API','Redis','Return budget'],note:'When the budget is already cached, the API returns it without another database read.'},
- {label:'Cache miss',steps:['Open budget','.NET API','Redis miss','PostgreSQL','Fill cache'],note:'The API reads the budget from PostgreSQL and stores it in Redis for the next request. This approach cut repeated database reads by about 40%.'}
+ {label:'Cache miss',steps:['Open budget','.NET API','Redis miss','PostgreSQL','Fill cache'],note:'The API reads the budget from PostgreSQL and stores it in Redis for the next request. This approach cut repeated database reads by about 40%.'},
+ {label:'Recurring job',steps:['01:00 UTC trigger','Hosted Worker','Evaluate due dates','Post & advance'],note:'A hosted background worker replaced Hangfire. It checks daily (plus ~45 s after startup) and keeps failed items pending for retry using the original scheduled date.'},
+ {label:'DB migration',steps:['GitHub Actions','Flyway SQL','Neon Postgres','Deploy API'],note:'Versioned Flyway SQL scripts own the schema and run before API deployment so database changes are reviewable and ordered.'},
+ {label:'Notifications',steps:['Auth / OTP action','Redis TTL store','Brevo SMTP','User email'],note:'Registration and password-reset OTPs live in Redis with TTL expiry while Brevo handles transactional email delivery.'}
 ]}/>}
 {flows[id]&&<div class="flow">{flows[id].map(([name,detail])=><details class="note"><summary>{name}</summary><p>{detail}</p></details>)}</div>}
 {id==='homelab'&&<a href="/homelab">Explore services →</a>}

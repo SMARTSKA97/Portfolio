@@ -1,4 +1,5 @@
 ---
+
 import CaseStudy from '../../../CaseStudy.astro'
 import Layout from '../../../Layout.astro'
 import Walkthrough from '../../../Walkthrough.astro'
@@ -17,6 +18,7 @@ const {entry,next}=Astro.props
 <h2>My contributions</h2>
 <ul>{entry.work.map(item=><li>{item}</li>)}</ul>
 {entry.id.endsWith('-management')&&<><h2>Results across both modules</h2><p>Across User Management and Module Management, our redesign included database restructuring. Response times improved by about 18% and concurrent user capacity increased by about 27%.</p></>}
+{entry.lessons?.length>0&&<><h2>Engineering lessons</h2><ul>{entry.lessons.map((item:string)=><li>{item}</li>)}</ul></>}
 </article>
 <div slot="footer" class="links ends"><a href="/projects#professional">← Professional projects</a><a href={'/projects/work/'+next.id}>Next · {next.name} →</a></div>
 </CaseStudy></Layout>
