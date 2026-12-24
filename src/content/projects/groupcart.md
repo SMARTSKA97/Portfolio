@@ -1,4 +1,5 @@
 ---
+flow: ["Create group order", "Collect selections", "Confirm total", "Track payments"]
 title: GroupCart
 summary: Coordinate a shared order, divide the final bill and track UPI payments from one group session.
 highlight: ["Live order updates", "A group can follow changes to an order and see which payments are still pending.", "Server-sent events carry order and payment updates to connected browsers."]

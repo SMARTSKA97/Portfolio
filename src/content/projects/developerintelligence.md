@@ -1,4 +1,5 @@
 ---
+flow: ["Inspect commit", "Identify features", "Choose a story", "Review draft"]
 title: DeveloperIntelligence
 summary: A project concept for finding separate features in development history and turning them into editable engineering stories.
 highlight: ["Feature discovery", "One commit can contain several separate features worth documenting.", "I treat discovery and draft history as separate concerns so a new scan can preserve edits."]

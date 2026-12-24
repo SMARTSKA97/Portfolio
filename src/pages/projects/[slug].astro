@@ -1,7 +1,10 @@
 ---
 import Layout from '../../Layout.astro'
 import {getCollection, render} from 'astro:content'
-import Art from '../../Art.astro'
+import CaseStudy from '../../CaseStudy.astro'
+import feeds from '../../writing.json'
+import {publishedFeeds} from '../../publications.js'
+import Walkthrough from '../../Walkthrough.astro'
 import Demo from '../../Demo.astro'
 export async function getStaticPaths(){
  const entries=(await getCollection('projects',({data})=>!data.draft)).sort((a,b)=>a.data.order-b.data.order)
@@ -9,29 +12,25 @@ export async function getStaticPaths(){
 }
 const {entry,next,previous,related}=Astro.props
 const d=entry.data
+const articles=publishedFeeds(feeds).find(f=>f.name===d.title)?.items
+const steps=d.flow
+const interactive=['financial-planner','healthos','cyclinganalyser','chronora','mdviewer','cubetrainer','ultra-yatra','homelab'].includes(entry.id)
 const {Content,headings}=await render(entry)
 ---
-<Layout title={d.title} description={d.summary}><section class="case"><div class="crumbs"><a href="/">Home</a> / <a id="all-work" href="/projects">Personal projects</a> / {d.title}</div>
-<h1>{d.title}<span>.</span></h1>
-<small>{[d.category,d.role,d.status,Math.max(1,Math.ceil((entry.body||'').split(/\s+/).length/200))+' min read'].filter(Boolean).join(' · ')}</small>
-<p class="lead">{d.summary}</p><div class="links">{d.site&&!d.privateSite&&<a href={d.site}>Visit site ↗</a>}{Object.entries(d.repos??{}).map(([name,url])=><a href={url}>GitHub · {name} ↗</a>)}{d.repo&&<a href={d.repo}>GitHub ↗</a>}{!d.repo&&!d.repos&&<small>{entry.id==='healthos'?'Private repository':'Source unavailable'}</small>}</div>
-<div class="tags">{d.tags.map(t=><b>{t}</b>)}</div>
-{d.screenshot?<figure class="product-shot"><button class="enlarge" aria-label={'Expand '+d.title+' screenshot'}><img width="1440" height="900" src={d.screenshot} alt={d.screenshotAlt||d.title}/></button><figcaption>Public interface · Select to enlarge</figcaption></figure>:d.image?<button class="enlarge" aria-label="Expand screenshot"><img src={d.image} alt={d.title}/></button>:<figure><Art id={entry.id}/><figcaption>Concept illustration</figcaption></figure>}
-{d.highlight&&<section class="insight">
- <div><small>Engineering notes</small><h2>{d.highlight[0]}</h2></div>
- <ul>{d.highlight.slice(1).map(point=><li>{point}</li>)}</ul>
-</section>}
-<Demo id={entry.id}/>
-<div class="reading"><aside>{headings.filter(h=>h.depth===2).map(h=><a href={'#'+h.slug}>{h.text}</a>)}</aside>
-<article><Content/></article></div>
+<Layout title={d.title} description={d.summary}>
+<CaseStudy id={entry.id} title={d.title} category={d.category} summary={d.summary} status={d.status}
+ role={[d.role,Math.max(1,Math.ceil((entry.body||'').split(/\s+/).length/200))+' min read'].filter(Boolean).join(' · ')}
+ tags={d.tags} shot={d.screenshot||d.image} alt={d.screenshotAlt} highlight={d.highlight} roadmap={d.roadmap} articles={articles}>
+ <Fragment slot="links">{d.site&&!d.privateSite&&<a href={d.site}>Visit site ↗</a>}{Object.entries(d.repos??{}).map(([name,url])=><a href={url}>GitHub · {name} ↗</a>)}{d.repo&&<a href={d.repo}>GitHub ↗</a>}{!d.repo&&!d.repos&&<small>{entry.id==='healthos'?'Private repository':'Source unavailable'}</small>}</Fragment>
+ <div class="reading"><aside>{headings.filter(h=>h.depth===2).map(h=><a href={'#'+h.slug}>{h.text}</a>)}</aside>
+ <article><Content/></article></div>
+ <Fragment slot="flow">
+  {steps&&<Walkthrough title={d.title+' workflow'} routes={[{label:'Process',steps,note:d.summary}]}/>}
+  {interactive&&<Demo id={entry.id}/>}
+  {!steps&&!interactive&&<><h2>Technology stack</h2><div class="tags">{d.tags.map(t=><b>{t}</b>)}</div></>}
+ </Fragment>
+ <Fragment slot="footer">
 {related.length>0&&<div class="links"><strong>Related</strong>{related.map(r=><a href={'/projects/'+r.id}>{r.data.title} →</a>)}</div>}
 <div class="links ends"><a href={'/projects/'+previous.id}>← {previous.data.title}</a><a href={'/projects/'+next.id}>{next.data.title} →</a></div>
-</section></Layout>
-
-<style>
-.case .product-shot{width:min(100%,1000px);margin:30px auto}
-.product-shot button{display:block;width:100%;cursor:zoom-in}
-.product-shot img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:14px}
-:global(dialog.shot-viewer){width:min(96vw,1500px);padding:12px}
-:global(dialog.shot-viewer img){width:100%;height:auto;max-height:80dvh;object-fit:contain}
-</style>
+ </Fragment>
+</CaseStudy></Layout>

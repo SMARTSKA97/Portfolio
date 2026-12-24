@@ -1,0 +1,114 @@
+---
+import Art from './Art.astro'
+import WorkArt from './WorkArt.astro'
+const {id,title,summary,category,status,role,tags,shot,alt,highlight,professional=false,roadmap=[],articles=[]}=Astro.props
+const panels=[
+ ['case-overview','Overview & case study'],
+ ...(Astro.slots.has('flow')?[['architecture','Architecture & flow']]:[]),
+ ...(roadmap.length?[['roadmap','Roadmap ('+roadmap.length+')']]:[]),
+ ...(articles.length?[['journal','Journal & articles ('+articles.length+')']]:[])
+]
+---
+<section class="case study">
+ <div class="crumbs"><a href="/">Home</a> / <a id={professional?undefined:'all-work'} href={professional?'/projects#professional':'/projects'}>{professional?'Professional':'Personal'} projects</a> / {title}</div>
+ <div class="intro">
+  <div>
+   <div class="meta"><small>{category}</small>{status&&<b>{status}</b>}</div>
+   <h1>{title}<span>.</span></h1>
+   <p class="lead">{summary}</p>
+   <p class="role">{role}</p>
+   <div class="tags">{tags.map((tag:string)=><b>{tag}</b>)}</div>
+   <div class="links"><slot name="links"/></div>
+  </div>
+  {shot?<figure class="product-shot"><button class="enlarge" aria-label={'Expand '+title+' screenshot'}><img src={shot} alt={alt||title}/></button><figcaption>Select to enlarge ↗</figcaption></figure>:
+  <figure>{professional?<WorkArt id={id}/>:<Art id={id}/>}<figcaption>Concept illustration</figcaption></figure>}
+ </div>
+ <div class="study-tabs" aria-label="Case study sections">{panels.map(([key,label])=><a href={'#'+key}>{label}</a>)}</div>
+ <div id="case-overview" class="pane">
+  {highlight&&<div class="detail"><small>Key design detail</small><h2>{highlight[0]}</h2>{highlight.slice(1).map((point:string)=><p>{point}</p>)}</div>}
+  <slot/>
+ </div>
+ {Astro.slots.has('flow')&&<div class="pane" id="architecture"><slot name="flow"/></div>}
+ {roadmap.length>0&&<div class="pane" id="roadmap"><h2>Planned improvements</h2><ol>{roadmap.map((item:string)=><li>{item}</li>)}</ol></div>}
+ {articles.length>0&&<div class="pane" id="journal">{articles.map((item:{url:string,date:string,title:string})=><a href={item.url} target="_blank" rel="noopener noreferrer"><time>{item.date}</time> {item.title} ↗</a>)}</div>}
+ <slot name="footer"/>
+</section>
+<script>
+ const root=document.querySelector('.study')!
+ const bar=root.querySelector('.study-tabs')!
+ const tabs=[...bar.querySelectorAll('a')]
+ const panes=[...root.querySelectorAll<HTMLElement>('.pane')]
+ function select(i:number){
+  tabs.forEach((tab,j)=>{
+   tab.tabIndex=i===j?0:-1
+   tab.setAttribute('aria-selected',String(i===j))
+   panes[j].hidden=i!==j
+  })
+ }
+ function restore(){
+  const target=document.getElementById(location.hash.slice(1))
+  const index=panes.findIndex(p=>target&&p.contains(target))
+  select(Math.max(0,index))
+  if(index>=0)target?.scrollIntoView()
+ }
+ bar.setAttribute('role','tablist')
+ tabs.forEach((tab,i)=>{
+  tab.id='tab-'+panes[i].id
+  tab.setAttribute('role','tab')
+  tab.setAttribute('aria-controls',panes[i].id)
+  panes[i].setAttribute('role','tabpanel')
+  panes[i].setAttribute('aria-labelledby',tab.id)
+  panes[i].tabIndex=0
+  tab.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey)return
+   e.preventDefault()
+   select(i)
+   history.replaceState(history.state,'',tab.hash)
+  }
+  tab.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+   e.preventDefault()
+   const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+tabs.length+(e.key==='ArrowRight'?1:-1))%tabs.length
+   tabs[next].focus()
+   tabs[next].click()
+  }
+ })
+ restore()
+ window.addEventListener('hashchange',restore)
+</script>
+<style>
+main .study .crumbs{text-align:left;font:13px monospace;color:var(--muted)}
+.crumbs a,.meta small,.detail small,#journal a{color:var(--accent)}
+.intro{display:grid;grid-template-columns:1fr 1.1fr;gap:4vw;align-items:center;margin:clamp(24px,4vw,62px) 0}
+.intro>*,.pane{min-width:0}
+.study .intro h1{font-size:clamp(36px,4.2vw,76px);line-height:1.06;margin:16px 0}
+.meta,.intro .links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.meta b{font:12px monospace;color:var(--accent);border:1px solid var(--line);padding:5px 9px;border-radius:6px}
+.meta small:before,.detail small:before{content:'● ';font-size:10px}
+.study .intro p{margin:12px 0;line-height:1.55}
+.role,figcaption,.detail p+p{color:var(--muted)}
+.role,figcaption{font-size:14px}
+.intro .tags{margin:18px 0}
+.study .intro figure{margin:0;text-align:center}
+.intro figure :global(.art),.product-shot img,.product-shot button{width:100%;height:auto;display:block;border-radius:16px}
+.product-shot button{padding:0;cursor:zoom-in;border:1px solid var(--line);overflow:hidden}
+figcaption{margin-top:6px}
+.study-tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);gap:0 10px}
+.study-tabs a{font-weight:600;color:var(--muted);text-decoration:none;padding:14px;border-bottom:2px solid transparent}
+.study-tabs a:is(:hover,[aria-selected=true]){color:var(--accent);border-color:currentColor}
+.pane{padding-block:32px;scroll-margin-top:155px}
+.pane[hidden]{display:none!important}
+.detail{padding:clamp(18px,2vw,32px);border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 4%,var(--bg))}
+.detail h2,.detail p{margin:8px 0;max-width:76ch}
+.pane :global(article){max-width:76ch}
+.pane :global(li){margin-bottom:12px}
+#journal a{display:block;padding:18px 0;border-bottom:1px solid var(--line)}
+time{color:var(--muted);margin-right:15px}
+:global(dialog.shot-viewer){width:min(96vw,1500px);padding:12px}
+:global(dialog.shot-viewer img){width:100%;height:auto;max-height:80dvh;object-fit:contain}
+@media(max-width:850px){
+ .intro{grid-template-columns:100%;gap:20px}
+ .study-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0}
+ .study-tabs a{font-size:13px;padding:10px 4px;text-align:center}
+}
+</style>

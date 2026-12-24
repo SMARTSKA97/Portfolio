@@ -1,4 +1,5 @@
 ---
+import CaseStudy from '../../../CaseStudy.astro'
 import Layout from '../../../Layout.astro'
 import Walkthrough from '../../../Walkthrough.astro'
 import work from '../../../professional.json'
@@ -8,19 +9,14 @@ export function getStaticPaths(){
 const {entry,next}=Astro.props
 ---
 <Layout title={entry.name} description={entry.focus}>
-<section class="case">
-<a href="/projects#professional">← Professional projects</a>
-<h1>{entry.name}<span>.</span></h1>
-<small>NIC · Kolkata · Software Engineer Level {entry.level}</small>
-<p class="lead">{entry.focus}</p>
-<div class="tags">{entry.skills.map(skill=><b>{skill}</b>)}</div>
-<article><h2>{entry.headline}</h2><p>{entry.context}</p></article>
-<Walkthrough title="Illustrated workflow" routes={entry.routes}/>
+<CaseStudy id={entry.id} professional title={entry.name} category="NIC · Kolkata" status="Professional"
+ summary={entry.focus} role={'Software Engineer Level '+entry.level} tags={entry.skills} highlight={[entry.headline,entry.context]}>
+ <a slot="links" href={'/experience#level-'+entry.level}>View role →</a>
+ <Walkthrough slot="flow" title="Illustrated workflow" routes={entry.routes}/>
 <article>
 <h2>My contributions</h2>
 <ul>{entry.work.map(item=><li>{item}</li>)}</ul>
 {entry.id.endsWith('-management')&&<><h2>Results across both modules</h2><p>Across User Management and Module Management, our redesign included database restructuring. Response times improved by about 18% and concurrent user capacity increased by about 27%.</p></>}
 </article>
-<div class="links ends"><a href={'/experience#level-'+entry.level}>View role</a><a href={'/projects/work/'+next.id}>Next · {next.name} →</a></div>
-</section></Layout>
-<style>article{max-width:72ch}li{margin-bottom:1em}</style>
+<div slot="footer" class="links ends"><a href="/projects#professional">← Professional projects</a><a href={'/projects/work/'+next.id}>Next · {next.name} →</a></div>
+</CaseStudy></Layout>

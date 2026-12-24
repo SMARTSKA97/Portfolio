@@ -1,4 +1,5 @@
 ---
+flow: ["Edit draft", "Save revision", "Publish article", "Refresh feed"]
 title: Daily Deploy
 screenshot: /projects/daily-deploy.webp
 screenshotAlt: Daily Deploy homepage with the engineering activity map.

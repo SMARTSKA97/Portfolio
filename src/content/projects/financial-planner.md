@@ -1,5 +1,9 @@
 ---
 title: FinPlanner
+roadmap:
+  - Repair statement imports.
+  - Account for investment start dates when calculating growth.
+  - Add bulk entry and a year-end recap.
 screenshot: /projects/financial-planner.webp
 screenshotAlt: FinPlanner homepage showing a sample spendable cash calculation.
 summary: Track spendable cash, card debt and recurring commitments in one place.
@@ -49,6 +53,6 @@ I check Redis first when someone opens a budget. On a cache miss, the API reads 
 
 I moved from EF Core migrations to versioned SQL scripts in Flyway so I could review the deployment sequence directly in the repository. GitHub Actions runs xUnit and Cypress tests. The frontend is a progressive web app hosted on Cloudflare Pages. Render hosts the API, with Neon for PostgreSQL and Upstash for Redis.
 
-## Lessons and next steps
+## Lessons learnt
 
-The calendar check taught me to test date boundaries separately from balance signs. Next I want to improve statement imports and investment growth calculations, including how start dates are handled. Bulk entry and a year-end recap are planned for later.
+The calendar check taught me to test date boundaries separately from balance signs.

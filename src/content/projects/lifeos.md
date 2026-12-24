@@ -1,4 +1,5 @@
 ---
+flow: ["Sign in", "Choose application", "Route request", "Open workspace"]
 title: LifeOS
 summary: A shared identity and feedback portal for personal applications that keep their own databases and release schedules.
 highlight: ["Independent releases", "Finance and health tools can follow different release schedules.", "The design gives each application its own database and connects accounts through single sign-on."]

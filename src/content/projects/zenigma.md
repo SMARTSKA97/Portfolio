@@ -1,4 +1,5 @@
 ---
+flow: ["Submit guess", "Validate word", "Score letters", "Update round"]
 title: Zenigma
 screenshot: /projects/zenigma.webp
 screenshotAlt: Zenigma guest dashboard with daily challenges and quests.
